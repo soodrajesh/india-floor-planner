@@ -1,10 +1,10 @@
 "use client";
 
 import { ROOM_PRESETS } from "@/lib/constants";
-import { getCatalogItem, symbolSrcFor } from "@/lib/objectCatalog";
+import { getCatalogItem, symbolSrcFor } from "@/lib/catalog/objectCatalog";
 import type { Opening } from "@/lib/types";
 
-/** Scaled preview for palette / drag ghost (feet → SVG units in box) */
+/** Scaled preview for the symbol palette. */
 export function CatalogSymbolPreview({
   catalogId,
   className,
@@ -15,6 +15,8 @@ export function CatalogSymbolPreview({
   const item = getCatalogItem(catalogId);
   const src = symbolSrcFor(catalogId);
   if (src) {
+    // Small static SVGs from /public; next/image optimisation adds nothing here.
+    // eslint-disable-next-line @next/next/no-img-element
     return <img src={src} alt="" draggable={false} className={`pointer-events-none ${className ?? "h-10 w-full object-contain"}`} />;
   }
   if (!item) return null;
@@ -29,45 +31,6 @@ export function CatalogSymbolPreview({
       aria-hidden
     >
       <SymbolBody catalogId={catalogId} width={w} height={h} />
-    </svg>
-  );
-}
-
-export function TemplatePreviewSvg({
-  templateId,
-  rooms,
-}: {
-  templateId: string;
-  rooms: Array<{ x: number; y: number; width: number; height: number; type: string }>;
-}) {
-  let maxX = 1;
-  let maxY = 1;
-  for (const r of rooms) {
-    maxX = Math.max(maxX, r.x + r.width);
-    maxY = Math.max(maxY, r.y + r.height);
-  }
-  const vw = 120;
-  const vh = 90;
-
-  return (
-    <svg viewBox={`0 0 ${vw} ${vh}`} className="h-full w-full" aria-hidden>
-      <rect x={0} y={0} width={vw} height={vh} fill="#f8fafc" rx={4} />
-      {rooms.map((r, i) => {
-        const color = ROOM_PRESETS.find((p) => p.type === r.type)?.color ?? "#e2e8f0";
-        return (
-          <rect
-            key={`${templateId}-${i}`}
-            x={(r.x / maxX) * (vw - 8) + 4}
-            y={(r.y / maxY) * (vh - 8) + 4}
-            width={(r.width / maxX) * (vw - 8)}
-            height={(r.height / maxY) * (vh - 8)}
-            fill={color}
-            stroke="#94a3b8"
-            strokeWidth={0.5}
-            rx={1}
-          />
-        );
-      })}
     </svg>
   );
 }
@@ -167,5 +130,3 @@ function FurnitureMini({ catalogId, w, h }: { catalogId: string; w: number; h: n
   }
   return <text x={cx} y={cy + 3} textAnchor="middle" fontSize={14}>{getCatalogItem(catalogId)?.icon}</text>;
 }
-
-export { SymbolBody };

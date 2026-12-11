@@ -3,23 +3,29 @@
 import { useEffect, useState } from "react";
 import { Group, Rect, Ellipse, Line, Text, Image as KonvaImage } from "react-konva";
 import type { FurniturePiece } from "@/lib/types";
-import { symbolSrcFor } from "@/lib/objectCatalog";
+import { symbolSrcFor } from "@/lib/catalog/objectCatalog";
 
+const imageCache = new Map<string, HTMLImageElement>();
+
+/** Load a symbol SVG once and share it between every piece that uses it. Null until it has loaded. */
 function useSymbolImage(src: string | undefined) {
-  const [image, setImage] = useState<HTMLImageElement | null>(null);
+  const [loaded, setLoaded] = useState<{ src: string; image: HTMLImageElement } | null>(null);
   useEffect(() => {
-    if (!src) {
-      setImage(null);
-      return;
-    }
+    if (!src || imageCache.has(src)) return;
+    let live = true;
     const img = new window.Image();
-    img.onload = () => setImage(img);
+    img.onload = () => {
+      imageCache.set(src, img);
+      if (live) setLoaded({ src, image: img });
+    };
     img.src = src;
     return () => {
+      live = false;
       img.onload = null;
     };
   }, [src]);
-  return image;
+  if (!src) return null;
+  return imageCache.get(src) ?? (loaded?.src === src ? loaded.image : null);
 }
 
 export function FurnitureGraphic({ item, selected }: { item: FurniturePiece; selected: boolean }) {

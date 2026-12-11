@@ -1,4 +1,4 @@
-import type { FurnitureCatalogItem, RoomPreset, RoomType } from "./types";
+import type { RoomPreset, RoomType } from "@/lib/types";
 
 /** Canvas pixels per foot at scale 1 */
 export const PX_PER_FT = 24;
@@ -22,31 +22,17 @@ export const ROOM_PRESETS: RoomPreset[] = [
   { type: "other", label: "Other", defaultName: "Room", widthFt: 10, heightFt: 10, color: "#f8fafc" },
 ];
 
-export const ROOM_TYPE_LABELS: Record<RoomType, string> = Object.fromEntries(
-  ROOM_PRESETS.map((p) => [p.type, p.label]),
-) as Record<RoomType, string>;
+export const ROOM_TYPES = new Set<RoomType>(ROOM_PRESETS.map((p) => p.type));
 
-export const FURNITURE_CATALOG: FurnitureCatalogItem[] = [
-  { id: "sofa-3", name: "3-Seater Sofa", category: "Living", widthFt: 7, heightFt: 3, emoji: "🛋️" },
-  { id: "tv-unit", name: "TV Unit", category: "Living", widthFt: 6, heightFt: 1.5, emoji: "📺" },
-  { id: "dining-6", name: "6-Seater Dining", category: "Dining", widthFt: 6, heightFt: 3.5, emoji: "🍽️" },
-  { id: "bed-queen", name: "Queen Bed", category: "Bedroom", widthFt: 5, heightFt: 6.5, emoji: "🛏️" },
-  { id: "wardrobe", name: "Sliding Wardrobe", category: "Bedroom", widthFt: 7, heightFt: 2, emoji: "🚪" },
-  { id: "study-desk", name: "Study Desk", category: "Study", widthFt: 4, heightFt: 2, emoji: "🖥️" },
-  { id: "kitchen-counter", name: "Kitchen Counter (L)", category: "Kitchen", widthFt: 8, heightFt: 2, emoji: "🍳" },
-  { id: "fridge", name: "Refrigerator", category: "Kitchen", widthFt: 2.5, heightFt: 2.5, emoji: "🧊" },
-  { id: "washing", name: "Washing Machine", category: "Utility", widthFt: 2, heightFt: 2, emoji: "🧺" },
-  { id: "pooja-shelf", name: "Pooja Shelf", category: "Pooja", widthFt: 3, heightFt: 1, emoji: "🪔" },
-  { id: "toilet-set", name: "WC + Basin", category: "Bathroom", widthFt: 3, heightFt: 4, emoji: "🚿" },
-];
+/** Zoom limits shared by the wheel, the slider, the menu and the zoom buttons. */
+export const MIN_ZOOM = 0.2;
+export const MAX_ZOOM = 3;
 
-export const TOOL_HINTS: Record<string, string> = {
-  select: "Select, drag, and resize items",
-  room: "Click canvas to place a room (use presets on the left)",
-  wall: "Click start and end points to draw a wall",
-  door: "Click to place a door",
-  window: "Click to place a window",
-  furniture: "Pick furniture from the library, then click to place",
-  measure: "Click two points to measure distance",
-  pan: "Drag to pan the canvas",
-};
+/** Initial pan offset of the page, in screen pixels. */
+export const DEFAULT_STAGE_POS = { x: 36, y: 28 } as const;
+
+/** Smallest box edge, in pixels, that resize handles and nudging allow. */
+export const MIN_BOX_PX = 12;
+
+/** Undo steps kept in memory. */
+export const HISTORY_LIMIT = 50;

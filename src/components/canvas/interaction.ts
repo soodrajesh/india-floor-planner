@@ -1,0 +1,17 @@
+import type { HandleId } from "@/lib/geometry/resizeHandle";
+import type { SelectableKind } from "@/lib/types";
+
+/** What canvas items need from the canvas that owns them. Keeps item components free of canvas state. */
+export interface ItemCallbacks {
+  pick: (kind: SelectableKind, id: string, shift: boolean) => void;
+  /** Commit a drag: move the whole selection by the offset between the item's new and old position. */
+  dragGroup: (kind: SelectableKind, id: string, nextX: number, nextY: number, originX: number, originY: number) => void;
+  /** A drag ends with a click event; call before and after to swallow it. */
+  markDrag: () => void;
+  consumeDragClick: () => boolean;
+  beginResize: (kind: "room" | "furniture" | "opening", id: string, handle: HandleId) => void;
+  openDimension: (point: { x: number; y: number }, value: string, commit: (feet: number) => void) => void;
+  openMenu: (evt: MouseEvent, selectFirst: () => void) => void;
+}
+
+export const HANDLE_NAMES = new Set(["grow-handle", "rotate-handle"]);

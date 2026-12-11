@@ -5,11 +5,9 @@ import { Circle, Line } from "react-konva";
 /** Blue handle above a symbol. Dragging it spins the parent group around its center. */
 export function RotateKnob({
   width,
-  height,
   onCommit,
 }: {
   width: number;
-  height: number;
   onCommit: (degrees: number) => void;
 }) {
   return (

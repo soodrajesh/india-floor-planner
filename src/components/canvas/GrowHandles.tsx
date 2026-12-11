@@ -1,7 +1,7 @@
 "use client";
 
 import { Rect } from "react-konva";
-import type { HandleId } from "@/lib/resizeHandle";
+import type { HandleId } from "@/lib/geometry/resizeHandle";
 
 const HANDLES: Array<[HandleId, number, number]> = [
   ["nw", 0, 0],

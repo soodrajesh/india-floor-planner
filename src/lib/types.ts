@@ -6,7 +6,6 @@ export type Tool =
   | "wall"
   | "door"
   | "window"
-  | "furniture"
   | "measure"
   | "pan";
 
@@ -103,8 +102,12 @@ export interface FloorPlan {
   measures: MeasureLine[];
 }
 
+/** Bump when the stored shape changes in a way `sanitizeProject` must migrate. */
+export const PROJECT_SCHEMA_VERSION = 1;
+
 export interface Project {
   id: string;
+  schemaVersion: number;
   name: string;
   unit: UnitSystem;
   /** Degrees clockwise from screen-up to geographic north */
@@ -116,15 +119,6 @@ export interface Project {
   floors: FloorPlan[];
   activeFloorId: string;
   updatedAt: string;
-}
-
-export interface FurnitureCatalogItem {
-  id: string;
-  name: string;
-  category: string;
-  widthFt: number;
-  heightFt: number;
-  emoji: string;
 }
 
 export interface RoomPreset {

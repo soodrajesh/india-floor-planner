@@ -1,12 +1,12 @@
 "use client";
 
 import { Group, Line, Rect, Text } from "react-konva";
-import { usePlannerStore } from "@/lib/store";
-import { PX_PER_FT } from "@/lib/constants";
+import { usePlannerStore } from "@/lib/store/plannerStore";
+import { worldPointer } from "@/components/canvas/viewport";
 import { ftToDisplay, pxToFt } from "@/lib/units";
 import { RotateKnob } from "@/components/canvas/RotateKnob";
 import { GrowHandles } from "@/components/canvas/GrowHandles";
-import type { HandleId } from "@/lib/resizeHandle";
+import type { HandleId } from "@/lib/geometry/resizeHandle";
 import type { Room, UnitSystem } from "@/lib/types";
 
 const WALL = 8;
@@ -57,13 +57,8 @@ export function ArchitecturalRoom({
       }}
       onClick={(e) => {
         e.cancelBubble = true;
-        const stage = e.target.getStage();
-        const ptr = stage?.getPointerPosition();
-        if (stage && ptr) {
-          const x = (ptr.x - stage.x()) / stage.scaleX();
-          const y = (ptr.y - stage.y()) / stage.scaleY();
-          if (usePlannerStore.getState().consumeAt(x, y)) return;
-        }
+        const world = worldPointer(e.target.getStage());
+        if (world && usePlannerStore.getState().consumeAt(world.x, world.y)) return;
         onSelect(e.evt.shiftKey);
       }}
       onDragEnd={(e) => {
@@ -150,12 +145,9 @@ export function ArchitecturalRoom({
       {handles && draggable && (
         <>
           <GrowHandles width={room.width} height={room.height} onStart={onResizeStart} />
-          <RotateKnob width={room.width} height={room.height} onCommit={onRotate} />
+          <RotateKnob width={room.width} onCommit={onRotate} />
         </>
       )}
     </Group>
   );
 }
-
-export const WALL_THICKNESS_PX = WALL;
-export const ONE_FOOT = PX_PER_FT;

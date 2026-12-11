@@ -12,23 +12,24 @@ export function pxToFt(px: number): number {
 }
 
 export function ftToDisplay(ft: number, unit: UnitSystem): string {
+  if (!Number.isFinite(ft)) return "—";
   if (unit === "ft") {
-    const whole = Math.floor(ft);
-    const inches = Math.round((ft - whole) * 12);
-    if (inches === 0) return `${whole}′`;
-    if (inches === 12) return `${whole + 1}′`;
-    return `${whole}′ ${inches}″`;
+    const sign = ft < 0 ? "-" : "";
+    const abs = Math.abs(ft);
+    let whole = Math.floor(abs);
+    let inches = Math.round((abs - whole) * 12);
+    if (inches === 12) {
+      whole += 1;
+      inches = 0;
+    }
+    return inches === 0 ? `${sign}${whole}′` : `${sign}${whole}′ ${inches}″`;
   }
-  const m = ft * FT_TO_M;
-  return `${m.toFixed(2)} m`;
+  return `${(ft * FT_TO_M).toFixed(2)} m`;
 }
 
 export function areaFtToDisplay(sqFt: number, unit: UnitSystem): string {
-  if (unit === "ft") {
-    return `${sqFt.toFixed(0)} sq ft`;
-  }
-  const sqM = sqFt * FT_TO_M * FT_TO_M;
-  return `${sqM.toFixed(1)} sq m`;
+  if (unit === "ft") return `${sqFt.toFixed(0)} sq ft`;
+  return `${(sqFt * FT_TO_M * FT_TO_M).toFixed(1)} sq m`;
 }
 
 export function snapPx(value: number, snap: boolean): number {
@@ -62,6 +63,5 @@ export function lengthBetween(
   y2: number,
   unit: UnitSystem,
 ): string {
-  const ft = Math.hypot(x2 - x1, y2 - y1) / PX_PER_FT;
-  return ftToDisplay(ft, unit);
+  return ftToDisplay(Math.hypot(x2 - x1, y2 - y1) / PX_PER_FT, unit);
 }
