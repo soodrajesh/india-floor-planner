@@ -157,7 +157,7 @@ export function StatusBar() {
           Vastu: {room?.name} sits {direction ? `in the ${COMPASS_NAMES[direction]}` : "at the centre"}. Ideal: {vastu.ideal}. {vastu.notes}
         </span>
       ) : (
-        <span className="text-slate-400">Click a blue dimension and type the new size. Joined walls move with it.</span>
+        <span className="text-slate-600">Click a blue dimension and type the new size. Joined walls move with it.</span>
       )}
       <label className="ml-auto flex items-center gap-2">
         Zoom

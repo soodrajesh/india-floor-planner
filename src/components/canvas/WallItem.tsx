@@ -1,12 +1,13 @@
 "use client";
 
+import { memo } from "react";
 import { Circle, Group, Line, Rect, Text } from "react-konva";
 import type Konva from "konva";
 import { nearestWallPoint } from "@/lib/geometry/walls";
 import { usePlannerStore } from "@/lib/store/plannerStore";
 import { lengthBetween, snapPx } from "@/lib/units";
 import type { Tool, UnitSystem, Wall } from "@/lib/types";
-import type { ItemCallbacks } from "./interaction";
+import { nodeKey, type ItemCallbacks } from "./interaction";
 
 const NON_DRAG = new Set(["wall-end", "dim-chip"]);
 
@@ -15,13 +16,14 @@ function setCursor(e: Konva.KonvaEventObject<MouseEvent>, cursor: string) {
   if (stage) stage.container().style.cursor = cursor;
 }
 
-export function WallItem({
+export const WallItem = memo(function WallItem({
   wall,
   selected,
   solo,
   tool,
   unit,
   snap,
+  dims,
   cb,
 }: {
   wall: Wall;
@@ -30,6 +32,7 @@ export function WallItem({
   tool: Tool;
   unit: UnitSystem;
   snap: boolean;
+  dims: boolean;
   cb: ItemCallbacks;
 }) {
   const label = lengthBetween(wall.x1, wall.y1, wall.x2, wall.y2, unit);
@@ -39,25 +42,30 @@ export function WallItem({
   const chipW = Math.max(42, label.length * 7.4 + 10);
   const chipX = horizontal ? midX - chipW / 2 : midX + 10;
   const chipY = horizontal ? midY - 26 : midY - 9;
-  const editable = tool === "select" || tool === "wall";
+  const editable = (tool === "select" || tool === "wall") && !wall.locked;
 
   return (
     <Group
       draggable={editable}
+      id={nodeKey("wall", wall.id)}
+      onDragMove={(e) => {
+        if (e.target === e.currentTarget) cb.dragMove(e.currentTarget);
+      }}
       dragDistance={3}
       onDragStart={(e) => {
         if (NON_DRAG.has(e.target.name())) e.currentTarget.stopDrag();
-        else cb.markDrag();
+        else cb.markDrag("wall", wall.id, e.currentTarget);
       }}
       onDragEnd={(e) => {
         if (NON_DRAG.has(e.target.name())) return;
+        cb.endGroupDrag();
         const node = e.currentTarget;
         const dx = snapPx(node.x(), snap);
         const dy = snapPx(node.y(), snap);
         node.position({ x: 0, y: 0 });
         cb.dragGroup("wall", wall.id, wall.x1 + dx, wall.y1 + dy, wall.x1, wall.y1);
       }}
-      onClick={(e) => {
+      onPointerClick={(e) => {
         e.cancelBubble = true;
         if (cb.consumeDragClick()) return;
         cb.pick("wall", wall.id, e.evt.shiftKey);
@@ -76,6 +84,7 @@ export function WallItem({
         onMouseEnter={(e) => tool === "select" && setCursor(e, "move")}
         onMouseLeave={(e) => setCursor(e, "")}
       />
+      {dims && (
       <Rect
         x={chipX}
         y={chipY}
@@ -88,7 +97,7 @@ export function WallItem({
         name="dim-chip"
         onMouseEnter={(e) => setCursor(e, "text")}
         onMouseLeave={(e) => setCursor(e, "")}
-        onClick={(e) => {
+        onPointerClick={(e) => {
           e.cancelBubble = true;
           usePlannerStore.getState().select({ kind: "wall", id: wall.id });
           const pos = e.target.getStage()?.getPointerPosition();
@@ -99,7 +108,8 @@ export function WallItem({
           });
         }}
       />
-      <Text x={chipX + 5} y={chipY + 4} text={label} fontSize={12} fontStyle="bold" fill="#1d4ed8" listening={false} />
+      )}
+      {dims && <Text x={chipX + 5} y={chipY + 4} text={label} fontSize={12} fontStyle="bold" fill="#1d4ed8" listening={false} />}
       {selected &&
         solo &&
         editable &&
@@ -114,7 +124,7 @@ export function WallItem({
             stroke="#ea580c"
             strokeWidth={2}
             draggable
-            onMouseDown={(e) => {
+            onPointerDown={(e) => {
               e.cancelBubble = true;
               e.target.getParent()?.stopDrag();
             }}
@@ -141,4 +151,4 @@ export function WallItem({
         ))}
     </Group>
   );
-}
+});

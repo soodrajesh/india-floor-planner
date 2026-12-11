@@ -32,9 +32,21 @@ export function areaFtToDisplay(sqFt: number, unit: UnitSystem): string {
   return `${(sqFt * FT_TO_M * FT_TO_M).toFixed(1)} sq m`;
 }
 
+/** Grid spacing follows the unit: 1 ft in feet mode, 0.5 m in metres mode. */
+const GRID_PX: Record<UnitSystem, number> = { ft: ftToPx(GRID_FT), m: (0.5 / FT_TO_M) * PX_PER_FT };
+let gridUnit: UnitSystem = "ft";
+
+export function setGridUnit(unit: UnitSystem): void {
+  gridUnit = unit;
+}
+
+export function gridStepPx(unit: UnitSystem = gridUnit): number {
+  return GRID_PX[unit];
+}
+
 export function snapPx(value: number, snap: boolean): number {
   if (!snap) return value;
-  const gridPx = ftToPx(GRID_FT);
+  const gridPx = gridStepPx();
   return Math.round(value / gridPx) * gridPx;
 }
 
@@ -45,6 +57,11 @@ export function parseLengthToFt(raw: string, unit: UnitSystem): number | null {
   if (unit === "m" || /m$/.test(s)) {
     const n = parseFloat(s.replace(/m/g, ""));
     return Number.isFinite(n) && n > 0 ? n / FT_TO_M : null;
+  }
+  const inchesOnly = s.match(/^(\d+(?:\.\d+)?)\s*(?:"|″|in|inch|inches)$/);
+  if (inchesOnly) {
+    const total = parseFloat(inchesOnly[1]) / 12;
+    return total > 0 ? total : null;
   }
   const match = s.match(
     /^(\d+(?:\.\d+)?)\s*(?:'|′|ft|feet)?\s*(?:(\d+(?:\.\d+)?)\s*(?:"|″|in|inch|inches)?)?$/,

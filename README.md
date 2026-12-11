@@ -1,16 +1,18 @@
-# GharSketch India
+# HomeSketch India
 
-Browser-based floor planner for Indian apartments and villas. Everything runs client-side; plans are stored in the browser's `localStorage`. There is no backend.
+Browser-based floor planner for Indian apartments and villas. Everything runs client-side; plans are stored in the browser's `localStorage`. There is no backend. Press `?` in the app for the shortcut list.
 
 ## Features
 
-- Rooms, walls, doors, windows and a library of ~190 top-view symbols (including Indian household items such as mandir, chowki, jhula)
-- BHK starter templates (File menu) and a furnished 3 BHK sample
-- Feet / inches or metres; sq ft or sq m; type a size into any blue dimension
-- Joined resize: walls, doors and furniture follow when a room or wall changes length
-- Multiple floors (Ground, First, …), undo / redo (50 steps), copy / paste, marquee select, straighten
-- Optional Vastu hints: compass overlay with adjustable north, and per-room ideal direction (Design menu)
-- JSON import / export and PNG export of the whole plan
+- **Drawing:** rooms, walls, doors, windows, measurements, and ~280 top-view symbols: Indian household items (mandir, chowki, jhula, tulsi, rangoli, gas cylinder, water tank) and modern ones (modular kitchen, island, home theatre, work-from-home desks, walk-in wardrobe, EV charger, solar water heater, rainwater tank, smart panel)
+- **Smart editing:** drag-select, group move / rotate / align / distribute, live alignment guides, lock, doors that seat themselves on walls and room edges, joined resize (walls, doors and furniture follow a room), straighten
+- **Templates:** a top-level Templates menu and a preview gallery with 20 Indian layouts: flats from 1 RK to 4 BHK, and independent houses (ground floor, G+1, G+2) in 2, 3 and 4 BHK, plus narrow 20×40 row houses. Each comes furnished, with passages, doors on shared walls, windows on outside walls, and the staircase aligned on every floor
+- **Plan-level:** multiple floors, rotate the whole plan to face north, layers (furniture, doors and windows, measurements, dimension labels)
+- **Units:** feet and inches or metres, sq ft or sq m, scale bar, type any size (`12' 6"`, `78"`, `3.5` in metres)
+- **Reports:** room schedule with CSV, Vastu check (per room and entrance) with score
+- **Export and share:** JSON, PNG, A4 PDF with title block and north arrow, DXF for CAD, and a share link that carries the whole plan in the URL (nothing uploaded)
+- **Input:** mouse, trackpad, touch (tap, two-finger pinch and pan) and pen; phone layout with a tools drawer; keyboard access to every item through the item list
+- **Safety:** autosave, undo/redo (50 steps), saved plans list (10), import validation, backup reminder
 
 ## Develop
 
@@ -21,12 +23,16 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-| Script              | What it does                                    |
-| ------------------- | ----------------------------------------------- |
-| `npm run lint`      | ESLint (Next core-web-vitals + TypeScript)      |
-| `npm run typecheck` | `tsc --noEmit`                                  |
-| `npm test`          | Vitest unit tests for `src/lib`                 |
-| `npm run check`     | lint, typecheck, test and build, as CI does     |
+| Script                  | What it does                                                          |
+| ----------------------- | --------------------------------------------------------------------- |
+| `npm run lint`          | ESLint (Next core-web-vitals + TypeScript)                            |
+| `npm run typecheck`     | `tsc --noEmit`                                                        |
+| `npm test`              | Vitest unit tests for `src/lib`                                       |
+| `npm run test:coverage` | Same, with a coverage floor enforced (see `vitest.config.mts`)        |
+| `npm run e2e`           | Playwright: builds, serves, drives real mouse and touch input         |
+| `npm run check`         | lint, typecheck, test and build, as CI does                           |
+
+Locally Playwright uses your installed Chrome. On a fresh machine or CI run `npx playwright install chromium`.
 
 ## Layout
 
@@ -34,26 +40,31 @@ npm run dev        # http://localhost:3000
 src/
   app/                    Next.js app router: layout, page, error boundary
   components/
-    editor/               Shell: menus, ribbon, tool panel, symbol palette, status bar, floor tabs
-    canvas/               Konva stage and the items drawn on it
+    editor/               Shell: menus, ribbon, tool panel, symbol palette, status bar, floor tabs, dialogs
+    canvas/               Konva stage, items drawn on it, interaction hooks, overlays
+    ui/                   Modal and the confirm / prompt dialog service
     symbols/              Symbol previews for the palette
   lib/
-    types.ts constants.ts units.ts id.ts
-    store/                Zustand store (plannerStore) and pure selection operations
+    types.ts constants.ts units.ts id.ts telemetry.ts
+    store/                Zustand store, its state type, pure helpers, selection operations
     storage/              localStorage persistence, input sanitising, debounced autosave
-    geometry/             Placement, joined resize, straighten, fit-to-view, hit tests
+    geometry/             Placement, snapping, guides, transforms, joined resize, straighten, fit-to-view
     catalog/              Symbol catalog and palette libraries
-    plans/                Templates, sample 3 BHK, Vastu rules
+    plans/                Template data, the layout engine (doors, windows, furniture), sample 3 BHK, Vastu rules
+    export/               Schedule + CSV, DXF, PDF sheet, share link codec
+e2e/                      Playwright specs (desktop and phone)
+docs/adr/                 Architecture decision records
 public/symbols/           SVG symbols (cc0/ is CC0 1.0, india/ is drawn for this app)
 ```
 
-Design notes:
+See [docs/adr/0001-architecture.md](docs/adr/0001-architecture.md) for why it is built this way and [CONTRIBUTING.md](CONTRIBUTING.md) for how to change it.
 
-- The store holds the project as immutable data; every edit creates new objects. Undo snapshots are therefore cheap references, and they cover floors only, so changing units or toggling the grid is not undone.
-- Persistence is a store subscription (`storage/autosave.ts`). Edits never write storage directly; bursts such as a drag are coalesced and flushed when the tab hides.
-- All external data (localStorage, imported files) passes through `sanitizeProject`, which repairs or rejects it. The canvas can assume a well-formed plan.
-- Stored plans carry a `schemaVersion`. Bump `PROJECT_SCHEMA_VERSION` and add a migration in `sanitizeProject` when the shape changes.
+## Configuration
+
+| Variable                       | Effect                                                                                       |
+| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_ERROR_ENDPOINT`   | HTTPS URL that receives uncaught errors as JSON (message, stack, path; never plan contents). Also added to the CSP `connect-src`. Unset = nothing is sent. |
 
 ## Deploy
 
-Static-friendly Next.js app. `npm run build`, then host with `next start` or any platform that supports Next.js (for example Vercel). Security headers are set in `next.config.ts`.
+A Next.js app with no server state. `npm run build`, then `next start` or any platform that supports Next.js (for example Vercel). `next.config.ts` sets a Content-Security-Policy and other security headers. The CSP allows inline scripts because Next inlines its bootstrap; moving to per-request nonces would make every page dynamic.

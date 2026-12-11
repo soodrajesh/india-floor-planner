@@ -7,6 +7,10 @@ export function registerStage(next: Konva.Stage | null): void {
   stage = next;
 }
 
+export function getStage(): Konva.Stage | null {
+  return stage;
+}
+
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
 /**

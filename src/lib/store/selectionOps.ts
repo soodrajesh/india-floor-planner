@@ -97,11 +97,27 @@ export function collectItems(floor: FloorPlan, items: Selection[]): ClipboardEnt
   return out;
 }
 
-/** Append copies of `entries`, offset by `shift` px. Returns the new floor and the new selection. */
+/** The clipboard as a throwaway floor, so geometry helpers can measure it. */
+export function entriesToFloor(entries: ClipboardEntry[]): FloorPlan {
+  const pick = <T>(kind: ClipboardEntry["kind"]) => entries.filter((e) => e.kind === kind).map((e) => e.item as T);
+  return {
+    id: "clipboard",
+    name: "clipboard",
+    level: 0,
+    rooms: pick<Room>("room"),
+    walls: pick<Wall>("wall"),
+    openings: pick<Opening>("opening"),
+    furniture: pick<FurniturePiece>("furniture"),
+    measures: pick<MeasureLine>("measure"),
+  };
+}
+
+/** Append copies of `entries`, moved by (dx, dy) px. Returns the new floor and the new selection. */
 export function pasteItems(
   floor: FloorPlan,
   entries: ClipboardEntry[],
-  shift: number,
+  dx: number,
+  dy: number,
 ): { floor: FloorPlan; selection: Selection[] } {
   let next = floor;
   const selection: Selection[] = [];
@@ -112,21 +128,21 @@ export function pasteItems(
       case "room":
         next = {
           ...next,
-          rooms: [...next.rooms, { ...entry.item, id, x: entry.item.x + shift, y: entry.item.y + shift, name: `${entry.item.name} copy` }],
+          rooms: [...next.rooms, { ...entry.item, id, x: entry.item.x + dx, y: entry.item.y + dy, name: `${entry.item.name} copy` }],
         };
         break;
       case "furniture":
-        next = { ...next, furniture: [...next.furniture, { ...entry.item, id, x: entry.item.x + shift, y: entry.item.y + shift }] };
+        next = { ...next, furniture: [...next.furniture, { ...entry.item, id, x: entry.item.x + dx, y: entry.item.y + dy }] };
         break;
       case "opening":
-        next = { ...next, openings: [...next.openings, { ...entry.item, id, x: entry.item.x + shift, y: entry.item.y + shift }] };
+        next = { ...next, openings: [...next.openings, { ...entry.item, id, x: entry.item.x + dx, y: entry.item.y + dy }] };
         break;
       case "wall":
         next = {
           ...next,
           walls: [
             ...next.walls,
-            { ...entry.item, id, x1: entry.item.x1 + shift, y1: entry.item.y1 + shift, x2: entry.item.x2 + shift, y2: entry.item.y2 + shift },
+            { ...entry.item, id, x1: entry.item.x1 + dx, y1: entry.item.y1 + dy, x2: entry.item.x2 + dx, y2: entry.item.y2 + dy },
           ],
         };
         break;
@@ -135,7 +151,7 @@ export function pasteItems(
           ...next,
           measures: [
             ...next.measures,
-            { ...entry.item, id, x1: entry.item.x1 + shift, y1: entry.item.y1 + shift, x2: entry.item.x2 + shift, y2: entry.item.y2 + shift },
+            { ...entry.item, id, x1: entry.item.x1 + dx, y1: entry.item.y1 + dy, x2: entry.item.x2 + dx, y2: entry.item.y2 + dy },
           ],
         };
         break;

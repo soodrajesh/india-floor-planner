@@ -1,4 +1,6 @@
 import { newId } from "@/lib/id";
+import { segmentDistance } from "./hit";
+import { itemPoints } from "./transform";
 import { PX_PER_FT, ROOM_PRESETS } from "@/lib/constants";
 import { getCatalogItem } from "@/lib/catalog/objectCatalog";
 import { snapPx } from "@/lib/units";
@@ -32,29 +34,32 @@ function roomFromCatalog(
   };
 }
 
-/** Snap opening center to nearest room edge when within threshold (px). */
-export function snapToRoomEdge(
-  x: number,
-  y: number,
-  floor: FloorPlan,
-  threshold = 28,
-): { x: number; y: number; rotation: number } {
-  let best = { x, y, rotation: 0, d: threshold };
+export interface EdgeSnap {
+  x: number;
+  y: number;
+  /** Degrees; the direction of the wall or room edge the point sits on. */
+  rotation: number;
+  snapped: boolean;
+}
 
+/**
+ * Snap a point onto the nearest wall or room edge within `threshold` px.
+ * Works for rotated rooms and slanted walls; the opening takes the edge's direction.
+ */
+export function snapToEdge(x: number, y: number, floor: FloorPlan, threshold = 28): EdgeSnap {
+  let best: EdgeSnap & { d: number } = { x, y, rotation: 0, snapped: false, d: threshold };
+  const consider = (x1: number, y1: number, x2: number, y2: number) => {
+    const hit = segmentDistance(x, y, x1, y1, x2, y2);
+    if (hit.dist >= best.d) return;
+    const angle = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+    best = { x: x1 + (x2 - x1) * hit.t, y: y1 + (y2 - y1) * hit.t, rotation: (angle + 360) % 360, snapped: true, d: hit.dist };
+  };
   for (const room of floor.rooms) {
-    const edges = [
-      { x: room.x + room.width / 2, y: room.y, rotation: 0 },
-      { x: room.x + room.width, y: room.y + room.height / 2, rotation: 90 },
-      { x: room.x + room.width / 2, y: room.y + room.height, rotation: 180 },
-      { x: room.x, y: room.y + room.height / 2, rotation: 270 },
-    ];
-    for (const e of edges) {
-      const d = Math.hypot(e.x - x, e.y - y);
-      if (d < best.d) best = { ...e, d };
-    }
+    const c = itemPoints(floor, { kind: "room", id: room.id });
+    for (let i = 0; i < c.length; i++) consider(c[i].x, c[i].y, c[(i + 1) % c.length].x, c[(i + 1) % c.length].y);
   }
-
-  return { x: best.x, y: best.y, rotation: best.rotation };
+  for (const wall of floor.walls) consider(wall.x1, wall.y1, wall.x2, wall.y2);
+  return { x: best.x, y: best.y, rotation: best.rotation, snapped: best.snapped };
 }
 
 export function placeCatalogAt(
@@ -82,7 +87,7 @@ export function placeCatalogAt(
     let y = snapPx(cy, snap);
     let rotation = 0;
     if (options.snapObjects) {
-      const snapped = snapToRoomEdge(x, y, floor);
+      const snapped = snapToEdge(x, y, floor);
       x = snapped.x;
       y = snapped.y;
       rotation = snapped.rotation;

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
+import { confirmDialog } from "@/components/ui/dialogs";
 import { usePlannerStore } from "@/lib/store/plannerStore";
 
 export function FloorTabs() {
@@ -11,7 +12,7 @@ export function FloorTabs() {
   const store = usePlannerStore.getState;
 
   return (
-    <div role="tablist" aria-label="Floors" className="flex h-8 items-end gap-1 border-t border-slate-300 bg-[#f7f7f8] px-2">
+    <nav aria-label="Floors" className="flex h-9 items-end gap-1 overflow-x-auto border-t border-slate-300 bg-[#f7f7f8] px-2">
       {floors.map((floor) => {
         const active = floor.id === activeId;
         return (
@@ -37,8 +38,7 @@ export function FloorTabs() {
             ) : (
               <button
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-current={active ? "page" : undefined}
                 onClick={() => store().setActiveFloor(floor.id)}
                 onDoubleClick={() => setRenaming(floor.id)}
                 title="Double-click to rename"
@@ -50,8 +50,8 @@ export function FloorTabs() {
               <button
                 type="button"
                 aria-label={`Remove ${floor.name}`}
-                className="rounded text-slate-400 hover:text-red-600"
-                onClick={() => window.confirm(`Remove ${floor.name} and everything on it? You can undo it.`) && store().removeFloor(floor.id)}
+                className="flex h-6 w-6 items-center justify-center rounded text-slate-600 hover:bg-red-50 hover:text-red-600"
+                onClick={async () => (await confirmDialog(`Remove ${floor.name} and everything on it? You can undo it.`, { title: "Remove floor?", confirmLabel: "Remove", danger: true })) && store().removeFloor(floor.id)}
               >
                 <X className="h-3 w-3" aria-hidden />
               </button>
@@ -62,6 +62,6 @@ export function FloorTabs() {
       <button type="button" aria-label="Add floor" onClick={() => store().addFloor()} className="mb-0.5 rounded p-1 text-slate-600 hover:bg-white">
         <Plus className="h-3.5 w-3.5" aria-hidden />
       </button>
-    </div>
+    </nav>
   );
 }

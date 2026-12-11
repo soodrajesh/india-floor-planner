@@ -23,7 +23,7 @@ export function Rulers({
   }
   return (
     <div className="pointer-events-none absolute inset-0 z-10" aria-hidden>
-      <div className="absolute left-0 right-0 top-0 h-5 bg-white/90 text-[10px] text-slate-500">
+      <div className="absolute left-0 right-0 top-0 h-5 bg-white/90 text-[10px] text-slate-600">
         {ticks.map((ft) => {
           const x = origin.x + ft * foot;
           if (x < 8 || x > width - 8) return null;
@@ -34,7 +34,7 @@ export function Rulers({
           );
         })}
       </div>
-      <div className="absolute bottom-0 left-0 top-5 w-6 bg-white/90 text-[10px] text-slate-500">
+      <div className="absolute bottom-0 left-0 top-5 w-6 bg-white/90 text-[10px] text-slate-600">
         {ticks.map((ft) => {
           const y = origin.y + ft * foot;
           if (y < 20 || y > height - 8) return null;

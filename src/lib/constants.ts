@@ -19,8 +19,14 @@ export const ROOM_PRESETS: RoomPreset[] = [
   { type: "study", label: "Study", defaultName: "Study", widthFt: 9, heightFt: 8, color: "#ede9fe" },
   { type: "store", label: "Store Room", defaultName: "Store", widthFt: 6, heightFt: 6, color: "#e7e5e4" },
   { type: "foyer", label: "Foyer / Entrance", defaultName: "Foyer", widthFt: 6, heightFt: 5, color: "#f5f5f4" },
+  { type: "parking", label: "Car Porch / Parking", defaultName: "Car Porch", widthFt: 10, heightFt: 16, color: "#e5e7eb" },
+  { type: "staircase", label: "Staircase", defaultName: "Staircase", widthFt: 8, heightFt: 10, color: "#e7e5e4" },
+  { type: "terrace", label: "Open Terrace", defaultName: "Terrace", widthFt: 20, heightFt: 15, color: "#dcfce7" },
+  { type: "dress", label: "Dress / Walk-in Wardrobe", defaultName: "Dress", widthFt: 6, heightFt: 6, color: "#fae8ff" },
   { type: "other", label: "Other", defaultName: "Room", widthFt: 10, heightFt: 10, color: "#f8fafc" },
 ];
+
+export const ROOM_TYPE_LABEL = Object.fromEntries(ROOM_PRESETS.map((p) => [p.type, p.label])) as Record<RoomType, string>;
 
 export const ROOM_TYPES = new Set<RoomType>(ROOM_PRESETS.map((p) => p.type));
 

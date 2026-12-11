@@ -6,6 +6,8 @@ import { resizeFromHandle } from "@/lib/geometry/resizeHandle";
 import { resizeRoomJoined, resizeWallJoined } from "@/lib/geometry/joinedResize";
 import { straightenFloor } from "@/lib/geometry/straighten";
 import { nearestWallPoint, orthogonalWallEnd, rotateWallTo } from "@/lib/geometry/walls";
+import { alignItems, allItems, rotateItems, selectionBounds } from "@/lib/geometry/transform";
+import { snapDrawPoint } from "@/lib/geometry/snap";
 import { planCentre, roomDirection } from "@/lib/plans/vastu";
 import type { FloorPlan, Room, Wall } from "@/lib/types";
 
@@ -123,5 +125,69 @@ describe("vastu direction", () => {
   });
   it("returns null for a room at the centre", () => {
     expect(roomDirection(room("c", centre.x - 5, centre.y - 5, 10, 10), centre, 0)).toBeNull();
+  });
+});
+
+describe("group transforms", () => {
+  const a = { ...room("a", 0, 0, 100, 50), rotation: 0 };
+  const b = { ...room("b", 200, 0, 100, 50), rotation: 0 };
+  const f = floor({ rooms: [a, b] });
+  const both = [{ kind: "room" as const, id: "a" }, { kind: "room" as const, id: "b" }];
+
+  it("bounds cover rotated corners", () => {
+    const r = { ...room("r", 0, 0, 100, 50), rotation: 90 };
+    const bounds = selectionBounds(floor({ rooms: [r] }), [{ kind: "room", id: "r" }])!;
+    expect(bounds.width).toBeCloseTo(50);
+    expect(bounds.height).toBeCloseTo(100);
+  });
+
+  it("rotates a group rigidly about its centre", () => {
+    const next = rotateItems(f, both, 180);
+    // centre of the group is (150, 25); a and b swap places
+    expect(next.rooms[0].x).toBeCloseTo(200);
+    expect(next.rooms[1].x).toBeCloseTo(0);
+    expect(next.rooms[0].rotation).toBe(180);
+  });
+
+  it("rotating by 360 degrees in two steps returns to the start", () => {
+    const back = rotateItems(rotateItems(f, both, 180), both, 180);
+    expect(back.rooms[0].x).toBeCloseTo(0);
+    expect(back.rooms[0].rotation).toBe(0);
+  });
+
+  it("rotates walls and openings with the group", () => {
+    const g = floor({
+      walls: [wall("w", 0, 0, 100, 0)],
+      openings: [{ id: "o", type: "door", x: 25, y: 0, width: 50, rotation: 0 }],
+    });
+    const items = [{ kind: "wall" as const, id: "w" }, { kind: "opening" as const, id: "o" }];
+    const next = rotateItems(g, items, 90);
+    expect(next.walls[0].x1).toBeCloseTo(50);
+    expect(next.walls[0].y1).toBeCloseTo(-50);
+    expect(next.openings[0].rotation).toBe(90);
+    expect(next.openings[0].x + 25).toBeCloseTo(50);
+  });
+
+  it("aligns items to the group edge", () => {
+    const g = floor({ rooms: [room("a", 0, 0, 100, 50), room("b", 40, 90, 60, 50)] });
+    const next = alignItems(g, both, "left");
+    expect(next.rooms.map((r) => r.x)).toEqual([0, 0]);
+    const mid = alignItems(g, both, "middle");
+    expect(mid.rooms[0].y + 25).toBeCloseTo(mid.rooms[1].y + 25);
+  });
+
+  it("selects everything on a floor", () => {
+    expect(allItems(f)).toHaveLength(2);
+  });
+});
+
+describe("draw snapping", () => {
+  const f = floor({ rooms: [room("r", 100, 100, 200, 100)] });
+  it("locks onto a room corner within range", () => {
+    expect(snapDrawPoint(105, 96, f, { grid: true, objects: true })).toEqual({ x: 100, y: 100 });
+  });
+  it("falls back to the grid, or to nothing", () => {
+    expect(snapDrawPoint(ft(5) + 3, ft(5) - 4, floor(), { grid: true, objects: true })).toEqual({ x: ft(5), y: ft(5) });
+    expect(snapDrawPoint(7, 9, floor(), { grid: false, objects: false })).toEqual({ x: 7, y: 9 });
   });
 });

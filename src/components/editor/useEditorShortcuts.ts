@@ -2,12 +2,17 @@
 
 import { useEffect } from "react";
 import { PX_PER_FT } from "@/lib/constants";
+import { pasteAtPointer, zoomBy } from "@/components/canvas/viewport";
+import { useUiStore } from "@/components/editor/uiStore";
+import type { Tool } from "@/lib/types";
 import { usePlannerStore } from "@/lib/store/plannerStore";
 
 function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null;
   return el?.tagName === "INPUT" || el?.tagName === "TEXTAREA" || el?.tagName === "SELECT" || !!el?.isContentEditable;
 }
+
+const TOOL_KEYS: Record<string, Tool> = { v: "select", r: "room", w: "wall", m: "measure", h: "pan", d: "door" };
 
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -29,12 +34,40 @@ export function useEditorShortcuts(): void {
       const meta = e.metaKey || e.ctrlKey;
       const key = e.key.toLowerCase();
 
+      if (e.key === "?") {
+        useUiStore.getState().openDialog("help");
+        return;
+      }
       const arrow = ARROWS[e.key];
       if (arrow && !meta) {
         if (!store.selection.length) return;
         e.preventDefault();
         const step = PX_PER_FT / 2;
         store.nudgeSelection(arrow[0] * step, arrow[1] * step, e.shiftKey, !e.repeat);
+        return;
+      }
+      if (meta && key === "a") {
+        e.preventDefault();
+        store.selectAll();
+        return;
+      }
+      if (meta && (key === "=" || key === "+")) {
+        e.preventDefault();
+        zoomBy(1.25);
+        return;
+      }
+      if (meta && key === "-") {
+        e.preventDefault();
+        zoomBy(1 / 1.25);
+        return;
+      }
+      if (meta && key === "0") {
+        e.preventDefault();
+        store.requestFitToPlan();
+        return;
+      }
+      if (!meta && !e.altKey && TOOL_KEYS[key]) {
+        store.setTool(TOOL_KEYS[key]);
         return;
       }
       if (meta && key === "z") {
@@ -55,7 +88,7 @@ export function useEditorShortcuts(): void {
       }
       if (meta && key === "v") {
         e.preventDefault();
-        store.pasteClipboard();
+        pasteAtPointer();
         return;
       }
       if (meta && key === "x") {

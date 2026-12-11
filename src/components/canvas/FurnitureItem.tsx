@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { Group, Text } from "react-konva";
 import type Konva from "konva";
 import { usePlannerStore } from "@/lib/store/plannerStore";
@@ -8,15 +9,16 @@ import type { FurniturePiece, Tool, UnitSystem } from "@/lib/types";
 import { FurnitureGraphic } from "./FurnitureGraphic";
 import { GrowHandles } from "./GrowHandles";
 import { RotateKnob } from "./RotateKnob";
-import { HANDLE_NAMES, type ItemCallbacks } from "./interaction";
+import { HANDLE_NAMES, nodeKey, type ItemCallbacks } from "./interaction";
 import { worldPointer } from "./viewport";
 
-export function FurnitureItem({
+export const FurnitureItem = memo(function FurnitureItem({
   item,
   selected,
   solo,
   tool,
   unit,
+  dims,
   cb,
 }: {
   item: FurniturePiece;
@@ -24,11 +26,12 @@ export function FurnitureItem({
   solo: boolean;
   tool: Tool;
   unit: UnitSystem;
+  dims: boolean;
   cb: ItemCallbacks;
 }) {
   const widthLabel = ftToDisplay(pxToFt(item.width), unit);
   const heightLabel = ftToDisplay(pxToFt(item.height), unit);
-  const editDimension = (field: "width" | "height", value: string) => (e: Konva.KonvaEventObject<MouseEvent>) => {
+  const editDimension = (field: "width" | "height", value: string) => (e: Konva.KonvaEventObject<PointerEvent>) => {
     e.cancelBubble = true;
     usePlannerStore.getState().select({ kind: "furniture", id: item.id });
     const pos = e.target.getStage()?.getPointerPosition();
@@ -46,16 +49,20 @@ export function FurnitureItem({
       offsetX={item.width / 2}
       offsetY={item.height / 2}
       rotation={item.rotation}
-      draggable={tool === "select"}
+      draggable={tool === "select" && !item.locked}
+      id={nodeKey("furniture", item.id)}
+      onDragMove={(e) => {
+        if (e.target === e.currentTarget) cb.dragMove(e.currentTarget);
+      }}
       dragDistance={4}
       onDragStart={(e) => {
         if (HANDLE_NAMES.has(e.target.name())) e.currentTarget.stopDrag();
-        else cb.markDrag();
+        else cb.markDrag("furniture", item.id, e.currentTarget);
       }}
-      onMouseDown={(e) => {
+      onPointerDown={(e) => {
         e.cancelBubble = true;
       }}
-      onClick={(e) => {
+      onPointerClick={(e) => {
         e.cancelBubble = true;
         if (cb.consumeDragClick()) return;
         const world = worldPointer(e.target.getStage());
@@ -68,6 +75,7 @@ export function FurnitureItem({
       }}
       onDragEnd={(e) => {
         if (HANDLE_NAMES.has(e.target.name())) return;
+        cb.endGroupDrag();
         const node = e.currentTarget;
         cb.dragGroup("furniture", item.id, node.x() - item.width / 2, node.y() - item.height / 2, item.x, item.y);
       }}
@@ -81,18 +89,20 @@ export function FurnitureItem({
         scaleY={item.flipY ? -1 : 1}
       >
         <FurnitureGraphic item={item} selected={selected} />
-        <Text y={item.height + 2} text={widthLabel} fontSize={11} fontStyle="bold" fill="#1d4ed8" onClick={editDimension("width", widthLabel)} />
-        <Text
+        {item.locked && <Text text="🔒" fontSize={11} x={2} y={2} listening={false} />}
+        {dims && <Text rotation={-item.rotation} y={item.height + 2} text={widthLabel} fontSize={11} fontStyle="bold" fill="#1d4ed8" onPointerClick={editDimension("width", widthLabel)} />}
+        {dims && <Text
+          rotation={-item.rotation}
           x={54}
           y={item.height + 2}
           text={`× ${heightLabel}`}
           fontSize={11}
           fontStyle="bold"
           fill="#1d4ed8"
-          onClick={editDimension("height", heightLabel)}
-        />
+          onPointerClick={editDimension("height", heightLabel)}
+        />}
       </Group>
-      {selected && solo && tool === "select" && (
+      {selected && solo && tool === "select" && !item.locked && (
         <>
           <GrowHandles width={item.width} height={item.height} onStart={(handle) => cb.beginResize("furniture", item.id, handle)} />
           <RotateKnob
@@ -107,4 +117,4 @@ export function FurnitureItem({
       )}
     </Group>
   );
-}
+});

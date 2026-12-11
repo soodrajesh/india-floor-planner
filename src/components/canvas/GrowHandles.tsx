@@ -40,7 +40,7 @@ export function GrowHandles({
           fill="#111827"
           stroke="#ffffff"
           strokeWidth={1}
-          onMouseDown={(e) => {
+          onPointerDown={(e) => {
             e.cancelBubble = true;
             onStart(id);
           }}

@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { reportError } from "@/lib/telemetry";
 import { clearStoredProjects } from "@/lib/storage/persistence";
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const [armed, setArmed] = useState(false);
   useEffect(() => {
-    console.error(error);
+    reportError(error, "render");
   }, [error]);
 
   return (
@@ -22,15 +24,17 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         <button
           type="button"
           onClick={() => {
-            if (window.confirm("Delete all plans saved in this browser? Export first if you need them.")) {
-              clearStoredProjects();
-              reset();
-              window.location.reload();
+            if (!armed) {
+              setArmed(true);
+              return;
             }
+            clearStoredProjects();
+            reset();
+            window.location.reload();
           }}
-          className="rounded border border-slate-400 px-4 py-2 text-sm font-semibold"
+          className={`rounded border px-4 py-2 text-sm font-semibold ${armed ? "border-red-600 bg-red-600 text-white" : "border-slate-400"}`}
         >
-          Clear saved plans
+          {armed ? "Click again: delete all saved plans" : "Clear saved plans"}
         </button>
       </div>
     </div>

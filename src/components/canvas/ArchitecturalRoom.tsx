@@ -1,11 +1,13 @@
 "use client";
 
 import { Group, Line, Rect, Text } from "react-konva";
+import type Konva from "konva";
 import { usePlannerStore } from "@/lib/store/plannerStore";
 import { worldPointer } from "@/components/canvas/viewport";
 import { ftToDisplay, pxToFt } from "@/lib/units";
 import { RotateKnob } from "@/components/canvas/RotateKnob";
 import { GrowHandles } from "@/components/canvas/GrowHandles";
+import { HANDLE_NAMES } from "@/components/canvas/interaction";
 import type { HandleId } from "@/lib/geometry/resizeHandle";
 import type { Room, UnitSystem } from "@/lib/types";
 
@@ -18,7 +20,11 @@ export function ArchitecturalRoom({
   unit,
   draggable,
   onSelect,
+  nodeId,
+  showDims = true,
+  locked,
   onDragStart,
+  onDragMove,
   onDragEnd,
   onRotate,
   onResizeStart,
@@ -31,7 +37,11 @@ export function ArchitecturalRoom({
   unit: UnitSystem;
   draggable: boolean;
   onSelect: (shift: boolean) => void;
-  onDragStart?: () => void;
+  nodeId?: string;
+  showDims?: boolean;
+  locked?: boolean;
+  onDragStart?: (node: Konva.Node) => void;
+  onDragMove?: (node: Konva.Node) => void;
   onDragEnd: (x: number, y: number) => void;
   onRotate: (degrees: number) => void;
   onResizeStart: (handle: HandleId) => void;
@@ -48,14 +58,18 @@ export function ArchitecturalRoom({
       offsetX={room.width / 2}
       offsetY={room.height / 2}
       rotation={room.rotation}
+      id={nodeId}
       draggable={draggable}
       dragDistance={4}
+      onDragMove={(e) => {
+        if (!HANDLE_NAMES.has(e.target.name())) onDragMove?.(e.currentTarget);
+      }}
       onDragStart={(e) => {
         const name = e.target.name();
         if (name === "grow-handle" || name === "rotate-handle") e.currentTarget.stopDrag();
-        else onDragStart?.();
+        else onDragStart?.(e.currentTarget);
       }}
-      onClick={(e) => {
+      onPointerClick={(e) => {
         e.cancelBubble = true;
         const world = worldPointer(e.target.getStage());
         if (world && usePlannerStore.getState().consumeAt(world.x, world.y)) return;
@@ -88,6 +102,8 @@ export function ArchitecturalRoom({
         stroke={selected ? "#2563eb" : "#111827"}
         strokeWidth={WALL}
       />
+      {showDims && (
+        <>
       <Line points={[0, -18, room.width, -18]} stroke="#2563eb" strokeWidth={1} listening={false} />
       <Rect
         x={room.width / 2 - 36}
@@ -106,7 +122,7 @@ export function ArchitecturalRoom({
           const stage = e.target.getStage();
           if (stage) stage.container().style.cursor = "";
         }}
-        onClick={(e) => {
+        onPointerClick={(e) => {
           e.cancelBubble = true;
           onSelect(false);
           const pos = e.target.getStage()?.getPointerPosition();
@@ -132,7 +148,7 @@ export function ArchitecturalRoom({
           const stage = e.target.getStage();
           if (stage) stage.container().style.cursor = "";
         }}
-        onClick={(e) => {
+        onPointerClick={(e) => {
           e.cancelBubble = true;
           onSelect(false);
           const pos = e.target.getStage()?.getPointerPosition();
@@ -140,7 +156,9 @@ export function ArchitecturalRoom({
         }}
       />
       <Text x={-64} y={room.height / 2 - 6} text={hLabel} fontSize={13} fontStyle="bold" fill="#1d4ed8" listening={false} />
-      <Text x={10} y={10} text={room.name} fontSize={11} fill="#64748b" listening={false} />
+        </>
+      )}
+      <Text x={10} y={10} text={locked ? `🔒 ${room.name}` : room.name} fontSize={11} fill="#64748b" listening={false} />
       </Group>
       {handles && draggable && (
         <>

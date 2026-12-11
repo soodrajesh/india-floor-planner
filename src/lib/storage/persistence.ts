@@ -2,8 +2,10 @@ import { PX_PER_FT, ROOM_TYPES } from "@/lib/constants";
 import { newId } from "@/lib/id";
 import { createDefaultProject } from "@/lib/plans/templates";
 import {
+  DEFAULT_LAYERS,
   PROJECT_SCHEMA_VERSION,
   type FloorPlan,
+  type Layers,
   type FurniturePiece,
   type MeasureLine,
   type Opening,
@@ -14,6 +16,8 @@ import {
   type Wall,
 } from "@/lib/types";
 
+// The app was renamed from GharSketch to HomeSketch. These keys keep the old name on purpose: changing them would
+// hide every plan users have already saved in their browsers.
 const STORAGE_KEY = "gharsketch-india-projects";
 const ACTIVE_KEY = "gharsketch-india-active";
 /** Plans kept in the browser. The oldest are dropped when a new one is saved. */
@@ -120,6 +124,7 @@ function sanitizeRoom(raw: Json, seen: Set<string>): Room {
     fill: color(raw.fill),
     flipX: optBool(raw.flipX),
     flipY: optBool(raw.flipY),
+    locked: optBool(raw.locked),
   };
 }
 
@@ -131,6 +136,7 @@ function sanitizeWall(raw: Json, seen: Set<string>): Wall {
     x2: num(raw.x2, 0),
     y2: num(raw.y2, 0),
     thickness: size(raw.thickness, 12),
+    locked: optBool(raw.locked),
   };
 }
 
@@ -148,6 +154,7 @@ function sanitizeOpening(raw: Json, seen: Set<string>): Opening {
     rotation: num(raw.rotation, 0),
     flipX: optBool(raw.flipX),
     flipY: optBool(raw.flipY),
+    locked: optBool(raw.locked),
   };
 }
 
@@ -164,6 +171,7 @@ function sanitizeFurniture(raw: Json, seen: Set<string>): FurniturePiece {
     fill: color(raw.fill),
     flipX: optBool(raw.flipX),
     flipY: optBool(raw.flipY),
+    locked: optBool(raw.locked),
   });
 }
 
@@ -174,6 +182,16 @@ function sanitizeMeasure(raw: Json, seen: Set<string>): MeasureLine {
     y1: num(raw.y1, 0),
     x2: num(raw.x2, 0),
     y2: num(raw.y2, 0),
+  };
+}
+
+function sanitizeLayers(raw: unknown): Layers {
+  const src = isObject(raw) ? raw : {};
+  return {
+    furniture: bool(src.furniture, DEFAULT_LAYERS.furniture),
+    openings: bool(src.openings, DEFAULT_LAYERS.openings),
+    measures: bool(src.measures, DEFAULT_LAYERS.measures),
+    dimensions: bool(src.dimensions, DEFAULT_LAYERS.dimensions),
   };
 }
 
@@ -193,10 +211,10 @@ function sanitizeFloor(raw: Json, index: number): FloorPlan {
 
 /** Validate and normalise untrusted data into a Project. Throws ProjectFormatError when it is not a plan. */
 export function sanitizeProject(raw: unknown): Project {
-  if (!isObject(raw)) throw new ProjectFormatError("Not a GharSketch plan");
+  if (!isObject(raw)) throw new ProjectFormatError("Not a HomeSketch plan");
   if (!Array.isArray(raw.floors) || raw.floors.length === 0) throw new ProjectFormatError("Plan has no floors");
   if (typeof raw.schemaVersion === "number" && raw.schemaVersion > PROJECT_SCHEMA_VERSION) {
-    throw new ProjectFormatError("Plan was saved by a newer version of GharSketch");
+    throw new ProjectFormatError("Plan was saved by a newer version of HomeSketch");
   }
   const floors = raw.floors
     .slice(0, MAX_FLOORS)
@@ -225,6 +243,7 @@ export function sanitizeProject(raw: unknown): Project {
     showGrid: bool(raw.showGrid, true),
     snapToGrid: bool(raw.snapToGrid, true),
     snapToObjects: bool(raw.snapToObjects, true),
+    layers: sanitizeLayers(raw.layers),
     floors,
     activeFloorId,
     updatedAt,
@@ -315,4 +334,59 @@ export function importProjectJson(json: string): Project {
   }
   const project = sanitizeProject(parsed);
   return { ...project, id: newId(), updatedAt: new Date().toISOString() };
+}
+
+export interface StoredPlanSummary {
+  id: string;
+  name: string;
+  updatedAt: string;
+  floors: number;
+  rooms: number;
+  active: boolean;
+}
+
+/** Every plan kept in this browser, newest first. Unreadable entries are skipped. */
+export function listStoredProjects(): StoredPlanSummary[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const activeId = localStorage.getItem(ACTIVE_KEY);
+    const out: StoredPlanSummary[] = [];
+    for (const raw of Object.values(readMap())) {
+      try {
+        const p = sanitizeProject(raw);
+        out.push({
+          id: p.id,
+          name: p.name,
+          updatedAt: p.updatedAt,
+          floors: p.floors.length,
+          rooms: p.floors.reduce((n, f) => n + f.rooms.length, 0),
+          active: p.id === activeId,
+        });
+      } catch {
+        // skip damaged entry
+      }
+    }
+    return out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  } catch {
+    return [];
+  }
+}
+
+export function loadStoredProject(id: string): Project | null {
+  try {
+    const raw = readMap()[id];
+    return raw === undefined ? null : sanitizeProject(raw);
+  } catch {
+    return null;
+  }
+}
+
+export function deleteStoredProject(id: string): void {
+  try {
+    const map = readMap();
+    delete map[id];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // nothing to delete
+  }
 }

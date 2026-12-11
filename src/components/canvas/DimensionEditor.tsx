@@ -34,7 +34,7 @@ export function DimensionEditor({ edit, onClose }: { edit: DimensionEdit; onClos
         const field = e.currentTarget.elements.namedItem("dim");
         if (field instanceof HTMLInputElement) finish(field.value);
       }}
-      onMouseDown={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
     >
       <input
         name="dim"

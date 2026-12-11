@@ -102,7 +102,7 @@ export function SymbolPalette() {
       <div className="border-t border-slate-200 px-3 py-2 text-xs font-semibold">Symbols</div>
       <div className="px-2">
         <div className="relative">
-          <Search className="absolute left-2 top-2 h-3.5 w-3.5 text-slate-400" aria-hidden />
+          <Search className="absolute left-2 top-2 h-3.5 w-3.5 text-slate-600" aria-hidden />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -168,7 +168,7 @@ export function SymbolPalette() {
                 <span className="mt-1 line-clamp-2 text-center text-[10px] leading-tight">{item.name}</span>
               </button>
             ))}
-            {catalogItems.length === 0 && <p className="col-span-2 py-4 text-center text-xs text-slate-500">No symbols match.</p>}
+            {catalogItems.length === 0 && <p className="col-span-2 py-4 text-center text-xs text-slate-600">No symbols match.</p>}
           </div>
         )}
       </div>

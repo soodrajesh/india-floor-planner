@@ -11,7 +11,8 @@ beforeEach(() => {
 });
 
 function addRoom() {
-  store().canvasClick(0, 0); // tool must be "room"
+  store().setTool("room");
+  store().canvasClick(0, 0);
 }
 
 describe("undo and redo", () => {
@@ -124,6 +125,21 @@ describe("selection editing", () => {
 });
 
 describe("placement", () => {
+  it("returns to select after one room, so the next click edits instead of adding", () => {
+    store().setPendingRoom("living");
+    addRoom();
+    expect(store().tool).toBe("select");
+    store().canvasClick(500, 500);
+    expect(floor().rooms).toHaveLength(1);
+  });
+
+  it("returns to select after placing a door", () => {
+    store().setTool("door");
+    store().canvasClick(50, 50);
+    expect(store().tool).toBe("select");
+    expect(floor().openings).toHaveLength(1);
+  });
+
   it("places a door through the door tool on the nearest room edge", () => {
     store().setPendingRoom("living");
     addRoom();
@@ -147,6 +163,8 @@ describe("placement", () => {
     store().canvasClick(PX_PER_FT * 5, 0);
     expect(floor().measures).toHaveLength(1);
     expect(store().measureDraft).toBeNull();
+    expect(store().tool).toBe("select"); // single-shot: the new line can be edited at once
+    expect(store().selection).toEqual([{ kind: "measure", id: floor().measures[0].id }]);
   });
 
   it("draws a wall with two clicks and rejects a zero-length one", () => {
@@ -213,5 +231,122 @@ describe("project", () => {
     store().pushHistory();
     store().replaceProject(createDefaultProject());
     expect(store().historyPast).toHaveLength(0);
+  });
+});
+
+describe("measure", () => {
+  it("measures press-drag-release style and snaps to a room corner", () => {
+    store().setPendingRoom("living");
+    addRoom();
+    const r = floor().rooms[0];
+    store().setTool("measure");
+    store().armMeasure(r.x + 3, r.y + 2);
+    expect(store().measureDraft).toEqual({ x1: r.x, y1: r.y });
+    expect(store().finishMeasure(r.x + r.width + 4, r.y + 3, true)).toBe(true);
+    const m = floor().measures[0];
+    expect([m.x2, m.y2]).toEqual([r.x + r.width, r.y]);
+  });
+
+  it("does not create a second line from later clicks", () => {
+    store().setTool("measure");
+    store().canvasClick(0, 0);
+    store().canvasClick(PX_PER_FT * 5, 0);
+    store().canvasClick(PX_PER_FT * 9, PX_PER_FT * 9);
+    store().canvasClick(PX_PER_FT * 12, PX_PER_FT * 9);
+    expect(floor().measures).toHaveLength(1);
+  });
+
+  it("swallows exactly one trailing click after a drag-drawn measure", () => {
+    store().setTool("measure");
+    store().armMeasure(0, 0);
+    store().finishMeasure(PX_PER_FT * 6, 0, true);
+    expect(store().consumeDrawClick()).toBe(true);
+    expect(store().consumeDrawClick()).toBe(false);
+  });
+
+  it("locks to an axis with shift and ignores a near-zero drag", () => {
+    store().setTool("measure");
+    store().armMeasure(0, 0);
+    expect(store().finishMeasure(1, 1, true)).toBe(false);
+    expect(store().measureDraft).not.toBeNull();
+    expect(store().measureEnd(PX_PER_FT * 6, PX_PER_FT * 2, true)).toEqual({ x: PX_PER_FT * 6, y: 0 });
+  });
+});
+
+describe("whole-plan operations", () => {
+  it("selects everything on the floor", () => {
+    store().setPendingRoom("study");
+    addRoom();
+    addRoom();
+    store().selectAll();
+    expect(store().selection).toHaveLength(2);
+  });
+
+  it("rotates a multi-selection as one group, undoably", () => {
+    store().setPendingRoom("study");
+    addRoom();
+    store().setTool("room");
+    store().canvasClick(PX_PER_FT * 30, 0);
+    store().selectAll();
+    const before = floor().rooms.map((r) => r.x);
+    store().rotateSelection(180);
+    expect(floor().rooms.map((r) => r.x)).not.toEqual(before);
+    store().undo();
+    expect(floor().rooms.map((r) => r.x)).toEqual(before);
+  });
+
+  it("turns the compass with the plan and restores it on undo", () => {
+    store().setPendingRoom("study");
+    addRoom();
+    store().setNorthAngle(30);
+    store().alignNorthUp();
+    expect(store().project.northAngle).toBe(0);
+    expect(floor().rooms[0].rotation).toBeCloseTo(330);
+    store().undo();
+    expect(store().project.northAngle).toBe(30);
+    expect(floor().rooms[0].rotation).toBe(0);
+    store().redo();
+    expect(store().project.northAngle).toBe(0);
+  });
+
+  it("aligns only when two or more are selected", () => {
+    store().setPendingRoom("study");
+    addRoom();
+    store().alignSelection("left");
+    expect(store().historyPast).toHaveLength(1);
+  });
+});
+
+describe("paste at a point", () => {
+  it("centres the pasted group on the requested point", () => {
+    store().setPendingRoom("study");
+    addRoom();
+    store().copySelection();
+    store().pasteClipboard({ x: PX_PER_FT * 40, y: PX_PER_FT * 30 });
+    const pasted = floor().rooms[1];
+    // the origin snaps to the grid, so the centre lands within one grid step of the target
+    expect(Math.abs(pasted.x + pasted.width / 2 - PX_PER_FT * 40)).toBeLessThanOrEqual(PX_PER_FT);
+    expect(Math.abs(pasted.y + pasted.height / 2 - PX_PER_FT * 30)).toBeLessThanOrEqual(PX_PER_FT);
+    expect(store().selection).toEqual([{ kind: "room", id: pasted.id }]);
+  });
+
+  it("keeps relative positions when pasting several items", () => {
+    store().setPendingRoom("study");
+    addRoom();
+    store().setTool("room");
+    store().canvasClick(PX_PER_FT * 20, 0);
+    store().selectAll();
+    const gap = floor().rooms[1].x - floor().rooms[0].x;
+    store().copySelection();
+    store().pasteClipboard({ x: 0, y: PX_PER_FT * 60 });
+    expect(floor().rooms[3].x - floor().rooms[2].x).toBeCloseTo(gap);
+  });
+
+  it("offsets from the originals when no point is given", () => {
+    store().setPendingRoom("study");
+    addRoom();
+    store().copySelection();
+    store().pasteClipboard();
+    expect(floor().rooms[1].x).toBe(floor().rooms[0].x + PX_PER_FT);
   });
 });

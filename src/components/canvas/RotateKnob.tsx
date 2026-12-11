@@ -22,7 +22,7 @@ export function RotateKnob({
         stroke="#ffffff"
         strokeWidth={2}
         draggable
-        onMouseDown={(e) => {
+        onPointerDown={(e) => {
           e.cancelBubble = true;
         }}
         onDragStart={(e) => {

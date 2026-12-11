@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { DoorOpen, Minus, MousePointer2, Ruler, Square, type LucideIcon } from "lucide-react";
+import { DoorOpen, Hand, Minus, MousePointer2, Ruler, Square, type LucideIcon } from "lucide-react";
 import { PX_PER_FT } from "@/lib/constants";
 import { usePlannerStore } from "@/lib/store/plannerStore";
 import { areaFtToDisplay, ftToDisplay, pxToFt } from "@/lib/units";
@@ -12,6 +12,7 @@ const TOOLS: Array<{ tool: Tool; icon: LucideIcon; label: string }> = [
   { tool: "room", icon: Square, label: "Room" },
   { tool: "wall", icon: Minus, label: "Wall" },
   { tool: "measure", icon: Ruler, label: "Measure" },
+  { tool: "pan", icon: Hand, label: "Pan" },
 ];
 
 function ToolChip({ active, onClick, icon: Icon, label }: { active: boolean; onClick: () => void; icon: LucideIcon; label: string }) {
@@ -52,7 +53,7 @@ export function ToolPanel() {
   return (
     <>
       <div className="border-b border-slate-200 px-3 py-2 text-xs font-semibold">Tools</div>
-      <div className="grid grid-cols-4 gap-1 px-2 py-2">
+      <div className="grid grid-cols-5 gap-1 px-2 py-2">
         {TOOLS.map((t) => (
           <ToolChip key={t.tool} active={tool === t.tool} onClick={() => setTool(t.tool)} icon={t.icon} label={t.label} />
         ))}
@@ -73,8 +74,8 @@ export function ToolPanel() {
       >
         Add window
       </button>
-      <div className="mx-3 my-2 border-t border-slate-200 pt-2 text-[11px] text-slate-500">
-        Two-finger swipe slides the page. Pinch to zoom. A quick drag selects a group.
+      <div className="mx-3 my-2 border-t border-slate-200 pt-2 text-[11px] text-slate-600">
+        Drag on empty space to select. Shortcuts: V select, R room, W wall, M measure, H pan.
       </div>
       <FloorStats />
     </>

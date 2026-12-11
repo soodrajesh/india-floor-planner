@@ -2,16 +2,18 @@
 
 import { useEffect } from "react";
 import { usePlannerStore } from "@/lib/store/plannerStore";
+import { clientToWorld, pasteAtPointer } from "./viewport";
 
 const ITEMS: Array<[label: string, run: () => void]> = [
   ["Copy", () => usePlannerStore.getState().copySelection()],
-  ["Paste", () => usePlannerStore.getState().pasteClipboard()],
   ["Duplicate", () => usePlannerStore.getState().duplicateSelection()],
   ["Bring to front", () => usePlannerStore.getState().orderSelection("front")],
   ["Send to back", () => usePlannerStore.getState().orderSelection("back")],
   ["Rotate 90°", () => usePlannerStore.getState().rotateSelection(90)],
   ["Delete", () => usePlannerStore.getState().deleteSelection()],
 ];
+
+const PASTE = "Paste here";
 
 export function ContextMenu({ x, y, onClose }: { x: number; y: number; onClose: () => void }) {
   useEffect(() => {
@@ -32,7 +34,7 @@ export function ContextMenu({ x, y, onClose }: { x: number; y: number; onClose: 
       style={{ left: x, top: y }}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      {ITEMS.map(([label, run]) => (
+      {[[PASTE, () => pasteAtPointer(clientToWorld(x, y))] as [string, () => void], ...ITEMS].map(([label, run]) => (
         <button
           key={label}
           type="button"

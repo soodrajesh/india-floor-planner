@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GharSketch India — Floor Planner",
+  title: "HomeSketch India — Floor Planner",
   description:
     "Plan Indian homes with BHK templates, sq ft measurements, Vastu compass, furniture, and export for architects.",
 };

@@ -1,16 +1,17 @@
 import { PX_PER_FT } from "@/lib/constants";
 import { segmentDistance } from "@/lib/geometry/hit";
+import { gridStepPx } from "@/lib/units";
 import { moveWalls } from "@/lib/geometry/joinedResize";
 import type { FloorPlan, Wall } from "@/lib/types";
 
-const GRID = PX_PER_FT;
 /** Walls within this many degrees of horizontal or vertical become exactly straight. */
 const AXIS_TOL = 10;
 /** Edges this close share one line, so a row of symbols lines up. */
 const LINE_TOL = PX_PER_FT * 0.5;
 
 function snapGrid(value: number) {
-  return Math.round(value / GRID) * GRID;
+  const step = gridStepPx();
+  return Math.round(value / step) * step;
 }
 
 function snapAngle(degrees: number) {
@@ -145,8 +146,8 @@ export function straightenFloor(floor: FloorPlan): FloorPlan {
       ...room,
       x: snapGrid(room.x),
       y: snapGrid(room.y),
-      width: Math.max(GRID, snapGrid(room.width)),
-      height: Math.max(GRID, snapGrid(room.height)),
+      width: Math.max(gridStepPx(), snapGrid(room.width)),
+      height: Math.max(gridStepPx(), snapGrid(room.height)),
       rotation: snapAngle(room.rotation),
     })),
     measures: moved.measures.map((line) => ({

@@ -23,6 +23,10 @@ export type RoomType =
   | "study"
   | "store"
   | "foyer"
+  | "parking"
+  | "staircase"
+  | "terrace"
+  | "dress"
   | "other";
 
 export type SelectableKind = "room" | "wall" | "opening" | "furniture" | "measure";
@@ -34,6 +38,8 @@ export interface Selection {
 
 export interface Room {
   id: string;
+  /** Locked items can't be moved, resized, rotated or deleted until unlocked. */
+  locked?: boolean;
   type: RoomType;
   name: string;
   x: number;
@@ -48,6 +54,8 @@ export interface Room {
 
 export interface Wall {
   id: string;
+  /** Locked items can't be moved, resized, rotated or deleted until unlocked. */
+  locked?: boolean;
   x1: number;
   y1: number;
   x2: number;
@@ -57,6 +65,8 @@ export interface Wall {
 
 export interface Opening {
   id: string;
+  /** Locked items can't be moved, resized, rotated or deleted until unlocked. */
+  locked?: boolean;
   catalogId?: string;
   type: "door" | "window";
   style?: string;
@@ -71,6 +81,8 @@ export interface Opening {
 
 export interface FurniturePiece {
   id: string;
+  /** Locked items can't be moved, resized, rotated or deleted until unlocked. */
+  locked?: boolean;
   catalogId: string;
   name: string;
   x: number;
@@ -105,6 +117,16 @@ export interface FloorPlan {
 /** Bump when the stored shape changes in a way `sanitizeProject` must migrate. */
 export const PROJECT_SCHEMA_VERSION = 1;
 
+/** Which kinds of drawing are visible. Hidden layers still exist and still export to JSON. */
+export interface Layers {
+  furniture: boolean;
+  openings: boolean;
+  measures: boolean;
+  dimensions: boolean;
+}
+
+export const DEFAULT_LAYERS: Layers = { furniture: true, openings: true, measures: true, dimensions: true };
+
 export interface Project {
   id: string;
   schemaVersion: number;
@@ -116,6 +138,7 @@ export interface Project {
   showGrid: boolean;
   snapToGrid: boolean;
   snapToObjects: boolean;
+  layers: Layers;
   floors: FloorPlan[];
   activeFloorId: string;
   updatedAt: string;

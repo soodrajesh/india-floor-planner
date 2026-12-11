@@ -1,4 +1,10 @@
+import { markBackedUp } from "@/components/editor/exportReminder";
 import { renderPlanPng } from "@/components/canvas/stageRegistry";
+import { PX_PER_FT } from "@/lib/constants";
+import { floorToDxf } from "@/lib/export/dxf";
+import { buildPlanPdf } from "@/lib/export/pdf";
+import { scheduleCsv } from "@/lib/export/schedule";
+import { encodeShareFragment, MAX_SHARE_LENGTH } from "@/lib/export/shareLink";
 import { exportProjectJson, importProjectJson, MAX_IMPORT_BYTES, ProjectFormatError } from "@/lib/storage/persistence";
 import type { Project } from "@/lib/types";
 
@@ -23,6 +29,7 @@ function download(blob: Blob, filename: string): void {
 }
 
 export function exportJson(project: Project): void {
+  markBackedUp();
   download(new Blob([exportProjectJson(project)], { type: "application/json" }), `${slug(project.name)}.json`);
 }
 
@@ -38,4 +45,30 @@ export async function exportPng(project: Project): Promise<boolean> {
 export async function readPlanFile(file: File): Promise<Project> {
   if (file.size > MAX_IMPORT_BYTES) throw new ProjectFormatError("File is too large");
   return importProjectJson(await file.text());
+}
+
+export async function exportPdf(project: Project): Promise<boolean> {
+  const png = await renderPlanPng();
+  if (!png) return false;
+  markBackedUp();
+  download(await buildPlanPdf(project, png, PX_PER_FT), `${slug(project.name)}.pdf`);
+  return true;
+}
+
+export function exportDxf(project: Project): void {
+  const floor = project.floors.find((f) => f.id === project.activeFloorId) ?? project.floors[0];
+  download(new Blob([floorToDxf(floor)], { type: "application/dxf" }), `${slug(project.name)}-${slug(floor.name)}.dxf`);
+}
+
+export function exportScheduleCsv(project: Project): void {
+  download(new Blob([scheduleCsv(project)], { type: "text/csv" }), `${slug(project.name)}-schedule.csv`);
+}
+
+/** Copy a link that contains the whole plan. Returns the link, or null when the plan is too big for a URL. */
+export async function copyShareLink(project: Project): Promise<string | null> {
+  const fragment = await encodeShareFragment(project);
+  if (fragment.length > MAX_SHARE_LENGTH) return null;
+  const link = `${location.origin}${location.pathname}${fragment}`;
+  await navigator.clipboard.writeText(link);
+  return link;
 }
