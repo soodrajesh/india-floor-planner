@@ -3,6 +3,7 @@
 import { memo } from "react";
 import { Group, Text } from "react-konva";
 import type Konva from "konva";
+import { pointKindOf } from "@/lib/electrical/points";
 import { usePlannerStore } from "@/lib/store/plannerStore";
 import { ftToDisplay, pxToFt } from "@/lib/units";
 import type { FurniturePiece, Tool, UnitSystem } from "@/lib/types";
@@ -29,6 +30,8 @@ export const FurnitureItem = memo(function FurnitureItem({
   dims: boolean;
   cb: ItemCallbacks;
 }) {
+  // Wiring points are tiny and numerous; their size labels would bury the plan, so show them only when selected.
+  const showDims = dims && (selected || !pointKindOf(item.catalogId));
   const widthLabel = ftToDisplay(pxToFt(item.width), unit);
   const heightLabel = ftToDisplay(pxToFt(item.height), unit);
   const editDimension = (field: "width" | "height", value: string) => (e: Konva.KonvaEventObject<PointerEvent>) => {
@@ -90,8 +93,8 @@ export const FurnitureItem = memo(function FurnitureItem({
       >
         <FurnitureGraphic item={item} selected={selected} />
         {item.locked && <Text text="🔒" fontSize={11} x={2} y={2} listening={false} />}
-        {dims && <Text rotation={-item.rotation} y={item.height + 2} text={widthLabel} fontSize={11} fontStyle="bold" fill="#1d4ed8" onPointerClick={editDimension("width", widthLabel)} />}
-        {dims && <Text
+        {showDims && <Text rotation={-item.rotation} y={item.height + 2} text={widthLabel} fontSize={11} fontStyle="bold" fill="#1d4ed8" onPointerClick={editDimension("width", widthLabel)} />}
+        {showDims && <Text
           rotation={-item.rotation}
           x={54}
           y={item.height + 2}

@@ -3,7 +3,11 @@ import { newId } from "@/lib/id";
 import { createDefaultProject } from "@/lib/plans/templates";
 import {
   DEFAULT_LAYERS,
+  DEFAULT_ROOF,
+  MAX_ROOF_PITCH,
+  MIN_ROOF_PITCH,
   PROJECT_SCHEMA_VERSION,
+  type RoofSettings,
   type FloorPlan,
   type Layers,
   type FurniturePiece,
@@ -192,6 +196,16 @@ function sanitizeLayers(raw: unknown): Layers {
     openings: bool(src.openings, DEFAULT_LAYERS.openings),
     measures: bool(src.measures, DEFAULT_LAYERS.measures),
     dimensions: bool(src.dimensions, DEFAULT_LAYERS.dimensions),
+    wiring: bool(src.wiring, DEFAULT_LAYERS.wiring),
+  };
+}
+
+function sanitizeRoof(raw: unknown): RoofSettings {
+  const src = isObject(raw) ? raw : {};
+  return {
+    style: src.style === "pitched" ? "pitched" : "flat",
+    color: color(src.color) ?? DEFAULT_ROOF.color,
+    pitch: Math.min(MAX_ROOF_PITCH, Math.max(MIN_ROOF_PITCH, num(src.pitch, DEFAULT_ROOF.pitch))),
   };
 }
 
@@ -244,6 +258,7 @@ export function sanitizeProject(raw: unknown): Project {
     snapToGrid: bool(raw.snapToGrid, true),
     snapToObjects: bool(raw.snapToObjects, true),
     layers: sanitizeLayers(raw.layers),
+    roof: sanitizeRoof(raw.roof),
     floors,
     activeFloorId,
     updatedAt,

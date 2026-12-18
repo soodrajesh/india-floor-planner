@@ -122,8 +122,9 @@ test("share link round-trips into a new plan", async ({ page, context }) => {
   await item(page, "Furnished 3 BHK (sample)").click();
   await menu(page, "File").click();
   await item(page, "Copy share link").click();
-  const link = await page.evaluate(() => navigator.clipboard.readText());
-  expect(link).toContain("#plan=");
+  await expect(page.getByText(/Link copied/)).toBeVisible();
+  let link = "";
+  await expect.poll(async () => (link = await page.evaluate(() => navigator.clipboard.readText()))).toContain("#plan=");
   await page.goto(link);
   await page.getByRole("dialog", { name: "Open shared plan?" }).getByRole("button", { name: "Open" }).click();
   await expect.poll(async () => (await activeFloor(page)).rooms.length).toBe(16);

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
-import { Menu } from "lucide-react";
+import { Box, Menu } from "lucide-react";
 import { copyShareLink, exportDxf, exportJson, exportPdf, exportPng, readPlanFile } from "@/components/editor/fileActions";
 import { FloorTabs } from "@/components/editor/FloorTabs";
 import { HelpDialog } from "@/components/editor/HelpDialog";
@@ -25,6 +25,8 @@ const FloorCanvas = dynamic(() => import("@/components/canvas/FloorCanvas").then
   ssr: false,
   loading: () => <div className="flex h-full items-center justify-center text-sm text-slate-600">Loading canvas…</div>,
 });
+
+const Preview3D = dynamic(() => import("@/components/editor/Preview3D").then((m) => m.Preview3D), { ssr: false });
 
 const NOTICE_MS = 7000;
 
@@ -130,6 +132,9 @@ export function EditorShell() {
         <button type="button" onClick={startNewPlan} className="hidden rounded border border-slate-300 px-3 py-1 font-semibold desk:block">
           New
         </button>
+        <button type="button" onClick={() => openDialog("3d")} className="inline-flex h-11 shrink-0 items-center gap-1 rounded border border-slate-300 px-3 text-sm font-semibold text-slate-900 hover:bg-slate-50 desk:h-auto desk:py-1 desk:text-xs">
+          <Box className="h-4 w-4" aria-hidden /> 3D
+        </button>
         <button type="button" onClick={actions.onExportJson} className="h-11 shrink-0 rounded bg-amber-400 px-3 text-sm font-semibold text-slate-900 desk:h-auto desk:py-1 desk:text-xs">
           Export
         </button>
@@ -183,6 +188,7 @@ export function EditorShell() {
       {dialog === "templates" && <TemplatesDialog onClose={() => openDialog(null)} />}
       {dialog === "plans" && <PlansDialog onClose={() => openDialog(null)} />}
       {(dialog === "schedule" || dialog === "vastu" || dialog === "wiring") && <ReportDialog initial={dialog} onClose={() => openDialog(null)} />}
+      {dialog === "3d" && <Preview3D onClose={() => openDialog(null)} />}
       {dialog === "help" && <HelpDialog onClose={() => openDialog(null)} />}
       <DialogHost />
     </div>

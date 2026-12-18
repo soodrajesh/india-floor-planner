@@ -2,7 +2,7 @@ import { PX_PER_FT } from "@/lib/constants";
 import { newId } from "@/lib/id";
 import { furnishFloor, type FtRoom } from "./layoutEngine";
 import { TEMPLATE_DEFS, type FloorDef, type TemplateDef } from "./templateData";
-import { DEFAULT_LAYERS, PROJECT_SCHEMA_VERSION, type FloorPlan, type Project, type Room } from "@/lib/types";
+import { DEFAULT_LAYERS, DEFAULT_ROOF, PROJECT_SCHEMA_VERSION, type FloorPlan, type Project, type Room } from "@/lib/types";
 
 export interface LayoutTemplate extends Omit<TemplateDef, "floors"> {
   floors: Array<{ name: string; rooms: Room[] }>;
@@ -97,6 +97,7 @@ export function createDefaultProject(): Project {
     snapToGrid: true,
     snapToObjects: true,
     layers: { ...DEFAULT_LAYERS },
+    roof: { ...DEFAULT_ROOF },
     activeFloorId: floorId,
     updatedAt: new Date().toISOString(),
     floors: [

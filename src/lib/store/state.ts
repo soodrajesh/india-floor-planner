@@ -6,6 +6,7 @@ import type {
   Opening,
   Project,
   Room,
+  RoofSettings,
   RoomType,
   Selection,
   Tool,
@@ -120,6 +121,8 @@ export interface PlannerState {
   distributeSelection: (axis: "x" | "y") => void;
   toggleLockSelection: () => void;
   toggleLayer: (layer: keyof Layers) => void;
+  /** Change the 3D roof. A display setting: not part of undo history. */
+  setRoof: (patch: Partial<RoofSettings>) => void;
   /** After dragging an opening, seat it on the nearest wall or room edge. */
   settleOpening: (id: string) => void;
   /** Rotate every floor clockwise and turn the compass with it. */

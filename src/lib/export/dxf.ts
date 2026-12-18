@@ -1,3 +1,4 @@
+import { isWiringSymbol } from "@/lib/electrical/points";
 import { pxToFt } from "@/lib/units";
 import { itemPoints } from "@/lib/geometry/transform";
 import type { FloorPlan } from "@/lib/types";
@@ -28,9 +29,11 @@ export function floorToDxf(floor: FloorPlan): string {
   }
   for (const item of floor.furniture) {
     const pts = itemPoints(floor, { kind: "furniture", id: item.id });
-    out.push("0", "POLYLINE", "8", "FURNITURE", "66", "1", "70", "1");
-    for (const p of pts) out.push("0", "VERTEX", "8", "FURNITURE", "10", f(p.x), "20", f(-p.y), "30", "0");
-    out.push("0", "SEQEND", "8", "FURNITURE");
+    // Electrical points go on their own layer so a CAD user can switch them off or hand them to the electrician.
+    const layer = isWiringSymbol(item.catalogId) ? "ELECTRICAL" : "FURNITURE";
+    out.push("0", "POLYLINE", "8", layer, "66", "1", "70", "1");
+    for (const p of pts) out.push("0", "VERTEX", "8", layer, "10", f(p.x), "20", f(-p.y), "30", "0");
+    out.push("0", "SEQEND", "8", layer);
   }
   out.push("0", "ENDSEC", "0", "EOF");
   return out.join("\n");

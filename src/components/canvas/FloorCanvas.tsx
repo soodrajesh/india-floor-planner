@@ -18,6 +18,8 @@ import { RoomItem } from "@/components/canvas/RoomItem";
 import { Rulers } from "@/components/canvas/Rulers";
 import { SelectionToolbar } from "@/components/canvas/SelectionToolbar";
 import { WallItem } from "@/components/canvas/WallItem";
+import { WiringLines } from "@/components/canvas/WiringLines";
+import { isWiringSymbol } from "@/lib/electrical/points";
 import { registerStage } from "@/components/canvas/stageRegistry";
 import {
   CANVAS_HOST_ID,
@@ -514,10 +516,12 @@ export function FloorCanvas() {
               floor.openings.map((opening) => (
                 <OpeningItem key={opening.id} opening={opening} selected={isSelected("opening", opening.id)} solo={solo} tool={tool} unit={project.unit} dims={layers.dimensions} cb={callbacks} />
               ))}
-            {layers.furniture &&
-              floor.furniture.map((item) => (
+            {floor.furniture.map((item) =>
+              (isWiringSymbol(item.catalogId) ? layers.wiring : layers.furniture) ? (
                 <FurnitureItem key={item.id} item={item} selected={isSelected("furniture", item.id)} solo={solo} tool={tool} unit={project.unit} dims={layers.dimensions} cb={callbacks} />
-              ))}
+              ) : null,
+            )}
+            {layers.wiring && <WiringLines floor={floor} />}
             {layers.measures &&
               floor.measures.map((m) => (
               <MeasureItem key={m.id} line={m} unit={project.unit} selected={isSelected("measure", m.id)} solo={solo} tool={tool} cb={callbacks} />

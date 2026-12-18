@@ -123,9 +123,34 @@ export interface Layers {
   openings: boolean;
   measures: boolean;
   dimensions: boolean;
+  /** Electrical points and the switch-to-light control lines. */
+  wiring: boolean;
 }
 
-export const DEFAULT_LAYERS: Layers = { furniture: true, openings: true, measures: true, dimensions: true };
+export const DEFAULT_LAYERS: Layers = { furniture: true, openings: true, measures: true, dimensions: true, wiring: true };
+
+/** How the top of the building is finished in the 3D view. Flat is the usual RCC terrace; pitched is a sloped tin (metal sheet) roof. */
+export type RoofStyle = "flat" | "pitched";
+
+export interface RoofSettings {
+  style: RoofStyle;
+  /** Pitched roof sheet colour. */
+  color: string;
+  /** Pitched roof slope in degrees. */
+  pitch: number;
+}
+
+export const ROOF_COLORS = [
+  { name: "Green tin", value: "#2f7d4f" },
+  { name: "Terracotta", value: "#b5533c" },
+  { name: "Brown", value: "#7a4a2b" },
+  { name: "Slate grey", value: "#6b7280" },
+  { name: "Blue", value: "#3b6ea5" },
+] as const;
+
+export const DEFAULT_ROOF: RoofSettings = { style: "flat", color: ROOF_COLORS[0].value, pitch: 25 };
+export const MIN_ROOF_PITCH = 10;
+export const MAX_ROOF_PITCH = 45;
 
 export interface Project {
   id: string;
@@ -139,6 +164,7 @@ export interface Project {
   snapToGrid: boolean;
   snapToObjects: boolean;
   layers: Layers;
+  roof: RoofSettings;
   floors: FloorPlan[];
   activeFloorId: string;
   updatedAt: string;

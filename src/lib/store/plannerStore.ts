@@ -3,8 +3,7 @@
 import { create } from "zustand";
 import { DEFAULT_STAGE_POS, HISTORY_LIMIT, MIN_BOX_PX, PX_PER_FT } from "@/lib/constants";
 import { newId } from "@/lib/id";
-import { pointKindOf } from "@/lib/electrical/points";
-import { suggestPoints } from "@/lib/electrical/wiring";
+import { kindsOnFloors, suggestPoints } from "@/lib/electrical/wiring";
 import { build3BhkFloor } from "@/lib/plans/plan3bhk";
 import { applyTemplateToProject, createDefaultProject, getTemplate } from "@/lib/plans/templates";
 import { placeCatalogAt as applyCatalogPlacement } from "@/lib/geometry/placement";
@@ -39,6 +38,7 @@ import {
   type Patchers,
 } from "./helpers";
 import type { HistoryEntry, PlannerState } from "./state";
+import { MAX_ROOF_PITCH, MIN_ROOF_PITCH } from "@/lib/types";
 import type {
   FloorPlan,
   MeasureLine,
@@ -246,10 +246,9 @@ export const usePlannerStore = create<PlannerState>((set, get) => {
     addWiringPoints: () => {
       const { project } = get();
       const activeId = project.activeFloorId;
-      // One distribution board serves the whole home, so another floor having it counts.
-      const hasDb = project.floors.some((f) => f.id !== activeId && f.furniture.some((p) => pointKindOf(p.catalogId) === "db"));
-      const added = suggestPoints(get().activeFloor(), hasDb);
-      if (added.length) editFloor((f) => ({ ...f, furniture: [...f.furniture, ...added] }), { history: true, selection: added.map((p) => ({ kind: "furniture" as const, id: p.id })) });
+      // One DB and one inverter serve the whole home, so another floor having them counts.
+      const added = suggestPoints(get().activeFloor(), kindsOnFloors(project.floors.filter((f) => f.id !== activeId)));
+      if (added.length) editFloor((f) => ({ ...f, furniture: [...f.furniture, ...added] }), { history: true, selection: [] });
       return added.length;
     },
 
@@ -501,6 +500,9 @@ export const usePlannerStore = create<PlannerState>((set, get) => {
       const mark = () => ({ locked: lock });
       editFloor((f) => patchItems(f, selection, { room: mark, wall: mark, opening: mark, furniture: mark }), { history: true });
     },
+
+    setRoof: (patch) =>
+      set((s) => ({ project: { ...s.project, roof: { ...s.project.roof, ...patch, pitch: Math.min(MAX_ROOF_PITCH, Math.max(MIN_ROOF_PITCH, patch.pitch ?? s.project.roof.pitch)) } } })),
 
     toggleLayer: (layer) =>
       set((s) => ({ project: { ...s.project, layers: { ...s.project.layers, [layer]: !s.project.layers[layer] } } })),
