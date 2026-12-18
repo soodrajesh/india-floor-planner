@@ -120,6 +120,26 @@ export function StatusFields({ stacked = false }: { stacked?: boolean }) {
         disabled={!box && !opening}
         onCommit={(raw) => commitSize("width", raw)}
       />
+      {room && (
+        <span className={stacked ? "col-span-2 flex flex-wrap items-center gap-1" : "flex items-center gap-1"}>
+          <span title="No wall on that side in 3D. A neighbour's matching wall opens too.">Open sides</span>
+          {(["top", "right", "bottom", "left"] as const).map((side) => {
+            const on = !!room.openSides?.includes(side);
+            return (
+              <button
+                key={side}
+                type="button"
+                aria-label={`${side} side open`}
+                aria-pressed={on}
+                onClick={() => store().toggleRoomSide(side)}
+                className={`${stacked ? "h-10 px-3 text-sm" : "px-1.5 py-0.5 text-[11px]"} rounded border ${on ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700"}`}
+              >
+                {side[0].toUpperCase() + side.slice(1)}
+              </button>
+            );
+          })}
+        </span>
+      )}
       {wall && (
         <>
           <DimField label="Length" value={lengthBetween(wall.x1, wall.y1, wall.x2, wall.y2, unit)} onCommit={(raw) => commitSize("length", raw)} />

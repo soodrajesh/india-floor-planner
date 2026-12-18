@@ -1,6 +1,6 @@
 /** Triangle-soup helpers. Everything is in feet, Y up; plan x maps to X and plan y to Z. */
 
-export type Role = "wall" | "slab" | "floor" | "glass" | "door" | "rail" | "roof" | "gable" | "parapet" | "post";
+export type Role = "wall" | "slab" | "floor" | "glass" | "door" | "rail" | "roof" | "gable" | "parapet" | "post" | "object" | "overlay" | "column" | "beam";
 
 export interface Surface {
   role: Role;

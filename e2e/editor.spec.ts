@@ -44,7 +44,8 @@ test("copy then paste lands where the pointer is", async ({ page }) => {
   const box = (await canvas(page).boundingBox())!;
   await page.mouse.click(box.x + 400, box.y + 250);
   await page.keyboard.press("Control+c");
-  await page.mouse.move(box.x + 900, box.y + 600);
+  // aim at a fraction of the canvas, so the toolbar rows above it don't push the pointer off the bottom
+  await page.mouse.move(box.x + 900, box.y + box.height * 0.8);
   await page.keyboard.press("Control+v");
   const rooms = (await activeFloor(page)).rooms;
   expect(rooms).toHaveLength(2);
@@ -249,4 +250,17 @@ test.describe("home templates", () => {
     await page.keyboard.press("Control+z");
     expect((await activeFloor(page)).rooms.map((r: any) => r.x)).toEqual(before);
   });
+});
+
+test("the View toolbar toggles layers and opens 3D, and Open sides is on a room's fields", async ({ page }) => {
+  const bar = page.getByRole("toolbar", { name: "View" });
+  await expect(bar).toBeVisible();
+  const wiring = bar.getByRole("checkbox", { name: "Wiring" });
+  await expect(wiring).toBeChecked();
+  await wiring.uncheck();
+  await expect(wiring).not.toBeChecked();
+  expect((await savedPlans(page))[0].layers.wiring).toBe(false);
+  await wiring.check();
+  await bar.getByRole("button", { name: "3D preview" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
 });

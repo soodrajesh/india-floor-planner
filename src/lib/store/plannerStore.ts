@@ -1,5 +1,7 @@
 "use client";
 
+import { alignFloors } from "@/lib/plans/align";
+import { applyDetection } from "@/lib/plans/spaces";
 import { create } from "zustand";
 import { DEFAULT_STAGE_POS, HISTORY_LIMIT, MIN_BOX_PX, PX_PER_FT } from "@/lib/constants";
 import { newId } from "@/lib/id";
@@ -44,6 +46,7 @@ import type {
   MeasureLine,
   Project,
   Room,
+  RoomSide,
   Selection,
   Wall,
 } from "@/lib/types";
@@ -243,12 +246,39 @@ export const usePlannerStore = create<PlannerState>((set, get) => {
 
     straightenAll: () => editFloor(straightenFloor, { history: true }),
 
+    alignFloors: () => {
+      const floors = get().project.floors;
+      const ref = [...floors].sort((a, b) => a.level - b.level)[0];
+      if (!ref) return 0;
+      const res = alignFloors(floors, ref.id);
+      if (res.moved) {
+        get().pushHistory();
+        set((s) => ({ project: { ...s.project, floors: res.floors }, selection: [] }));
+      }
+      return res.moved;
+    },
+
+    detectRooms: () => {
+      const results = get().project.floors.map((f) => applyDetection(f));
+      const added = results.reduce((n, r) => n + r.added, 0);
+      const retyped = results.reduce((n, r) => n + r.retyped, 0);
+      if (added || retyped) {
+        get().pushHistory();
+        set((s) => ({ project: { ...s.project, floors: results.map((r) => r.floor) }, selection: [] }));
+      }
+      return { added, retyped };
+    },
+
     addWiringPoints: () => {
       const { project } = get();
       const activeId = project.activeFloorId;
       // One DB and one inverter serve the whole home, so another floor having them counts.
       const added = suggestPoints(get().activeFloor(), kindsOnFloors(project.floors.filter((f) => f.id !== activeId)));
-      if (added.length) editFloor((f) => ({ ...f, furniture: [...f.furniture, ...added] }), { history: true, selection: [] });
+      if (added.length) {
+        editFloor((f) => ({ ...f, furniture: [...f.furniture, ...added] }), { history: true, selection: [] });
+        // New points on a hidden layer would look like nothing happened.
+        if (!get().project.layers.wiring) set((s) => ({ project: { ...s.project, layers: { ...s.project.layers, wiring: true } } }));
+      }
       return added.length;
     },
 
@@ -502,7 +532,7 @@ export const usePlannerStore = create<PlannerState>((set, get) => {
     },
 
     setRoof: (patch) =>
-      set((s) => ({ project: { ...s.project, roof: { ...s.project.roof, ...patch, pitch: Math.min(MAX_ROOF_PITCH, Math.max(MIN_ROOF_PITCH, patch.pitch ?? s.project.roof.pitch)) } } })),
+      set((s) => ({ project: { ...s.project, roof: { ...s.project.roof, ...patch, floors: patch.floors ?? s.project.roof.floors, materials: patch.materials ?? s.project.roof.materials, pitch: Math.min(MAX_ROOF_PITCH, Math.max(MIN_ROOF_PITCH, patch.pitch ?? s.project.roof.pitch)) } } })),
 
     toggleLayer: (layer) =>
       set((s) => ({ project: { ...s.project, layers: { ...s.project.layers, [layer]: !s.project.layers[layer] } } })),
@@ -556,6 +586,17 @@ export const usePlannerStore = create<PlannerState>((set, get) => {
       if (!selection.length) return;
       const toggle = (item: { flipX?: boolean; flipY?: boolean }) => (axis === "x" ? { flipX: !item.flipX } : { flipY: !item.flipY });
       editFloor((f) => patchItems(f, selection, { room: toggle, furniture: toggle, opening: toggle }), { history: true });
+    },
+
+    toggleRoomSide: (side) => {
+      const selection = editable(get().activeFloor(), get().selection).filter((s) => s.kind === "room");
+      if (!selection.length) return;
+      const toggle = (room: { openSides?: RoomSide[] }) => {
+        const has = room.openSides?.includes(side);
+        const next = has ? (room.openSides ?? []).filter((s) => s !== side) : [...(room.openSides ?? []), side];
+        return { openSides: next.length ? next : undefined };
+      };
+      editFloor((f) => patchItems(f, selection, { room: toggle }), { history: true });
     },
 
     setSelectionFill: (fill) => {

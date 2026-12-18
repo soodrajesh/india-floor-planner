@@ -9,9 +9,15 @@ import { RotateKnob } from "@/components/canvas/RotateKnob";
 import { GrowHandles } from "@/components/canvas/GrowHandles";
 import { HANDLE_NAMES } from "@/components/canvas/interaction";
 import type { HandleId } from "@/lib/geometry/resizeHandle";
-import type { Room, UnitSystem } from "@/lib/types";
+import type { Room, RoomSide, UnitSystem } from "@/lib/types";
 
 const WALL = 8;
+const EDGES: [RoomSide, (w: number, h: number) => [number, number, number, number]][] = [
+  ["top", (w) => [0, 0, w, 0]],
+  ["right", (w, h) => [w, 0, w, h]],
+  ["bottom", (w, h) => [0, h, w, h]],
+  ["left", (_w, h) => [0, 0, 0, h]],
+];
 
 export function ArchitecturalRoom({
   room,
@@ -50,6 +56,8 @@ export function ArchitecturalRoom({
 }) {
   const wLabel = ftToDisplay(pxToFt(room.width), unit);
   const hLabel = ftToDisplay(pxToFt(room.height), unit);
+  const open = room.openSides ?? [];
+  const edge = selected ? "#2563eb" : "#111827";
 
   return (
     <Group
@@ -99,9 +107,26 @@ export function ArchitecturalRoom({
         width={room.width}
         height={room.height}
         fill={room.fill ?? "#ffffff"}
-        stroke={selected ? "#2563eb" : "#111827"}
-        strokeWidth={WALL}
+        stroke={open.length ? undefined : edge}
+        strokeWidth={open.length ? 0 : WALL}
       />
+      {open.length > 0 &&
+        EDGES.map(([side, pts]) => {
+          const [x1, y1, x2, y2] = pts(room.width, room.height);
+          const isOpen = open.includes(side);
+          if (isOpen && !selected) return null;
+          return (
+            <Line
+              key={side}
+              points={[x1, y1, x2, y2]}
+              stroke={isOpen ? "#94a3b8" : edge}
+              strokeWidth={isOpen ? 1.5 : WALL}
+              dash={isOpen ? [6, 6] : undefined}
+              lineCap="square"
+              listening={false}
+            />
+          );
+        })}
       {showDims && (
         <>
       <Line points={[0, -18, room.width, -18]} stroke="#2563eb" strokeWidth={1} listening={false} />

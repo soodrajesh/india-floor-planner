@@ -11,6 +11,7 @@ import { EditSheet, MobileBar, MobileSelectionChip, MoreSheet } from "@/componen
 import { PlansDialog } from "@/components/editor/PlansDialog";
 import { TemplatesDialog } from "@/components/editor/TemplatesDialog";
 import { ReportDialog } from "@/components/editor/ReportDialog";
+import { ViewBar } from "@/components/editor/ViewBar";
 import { Ribbon } from "@/components/editor/Ribbon";
 import { StatusBar } from "@/components/editor/StatusBar";
 import { SymbolPalette } from "@/components/editor/SymbolPalette";
@@ -152,6 +153,7 @@ export function EditorShell() {
       </header>
 
       <Ribbon onExport={actions.onExportJson} />
+      <ViewBar />
 
       <div className="relative flex min-h-0 flex-1">
         {sidebarOpen && <button type="button" aria-label="Close tools panel" className="fixed inset-0 z-30 bg-slate-900/30 desk:hidden" onClick={() => setSidebarOpen(false)} />}
@@ -187,7 +189,7 @@ export function EditorShell() {
       {dialog === "edit" && <EditSheet onClose={() => openDialog(null)} />}
       {dialog === "templates" && <TemplatesDialog onClose={() => openDialog(null)} />}
       {dialog === "plans" && <PlansDialog onClose={() => openDialog(null)} />}
-      {(dialog === "schedule" || dialog === "vastu" || dialog === "wiring") && <ReportDialog initial={dialog} onClose={() => openDialog(null)} />}
+      {(dialog === "schedule" || dialog === "vastu" || dialog === "wiring" || dialog === "structure") && <ReportDialog initial={dialog} onClose={() => openDialog(null)} />}
       {dialog === "3d" && <Preview3D onClose={() => openDialog(null)} />}
       {dialog === "help" && <HelpDialog onClose={() => openDialog(null)} />}
       <DialogHost />

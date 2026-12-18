@@ -6,15 +6,17 @@ import { exportScheduleCsv, exportWiringCsv } from "@/components/editor/fileActi
 import { useUiStore } from "@/components/editor/uiStore";
 import { dbSchedule, type DbSchedule } from "@/lib/electrical/circuits";
 import { MOUNTING_NOTE, pointKindOf, POINT_DEFS } from "@/lib/electrical/points";
+import { DetectRoomsHint } from "@/components/editor/DetectRoomsHint";
+import { beamGroups, columnSection, sectionLabel, STRUCTURE_DISCLAIMER, structureLayout } from "@/lib/structure/layout";
 import { wiringReport } from "@/lib/electrical/wiring";
 import { floorSchedule } from "@/lib/export/schedule";
 import { COMPASS_NAMES, vastuReport } from "@/lib/plans/vastu";
 import { usePlannerStore } from "@/lib/store/plannerStore";
-import type { FloorPlan } from "@/lib/types";
+import type { FloorPlan, Project } from "@/lib/types";
 import { areaFtToDisplay, ftToDisplay } from "@/lib/units";
 
-type Tab = "schedule" | "vastu" | "wiring";
-const TAB_LABEL: Record<Tab, string> = { schedule: "Room schedule", vastu: "Vastu check", wiring: "Wiring check" };
+type Tab = "schedule" | "vastu" | "wiring" | "structure";
+const TAB_LABEL: Record<Tab, string> = { schedule: "Room schedule", vastu: "Vastu check", wiring: "Wiring check", structure: "Structure check" };
 
 /** Room schedule (sizes and areas, with CSV export), a Vastu check and a wiring check of the active floor. */
 export function ReportDialog({ initial, onClose }: { initial: Tab; onClose: () => void }) {
@@ -34,7 +36,7 @@ export function ReportDialog({ initial, onClose }: { initial: Tab; onClose: () =
   return (
     <Modal title={`${floor.name}: ${TAB_LABEL[tab].toLowerCase()}`} onClose={onClose} wide>
       <div role="tablist" aria-label="Report" className="mb-3 flex gap-1 border-b border-slate-200">
-        {(["schedule", "vastu", "wiring"] as const).map((id) => (
+        {(["schedule", "vastu", "wiring", "structure"] as const).map((id) => (
           <button
             key={id}
             type="button"
@@ -90,6 +92,8 @@ export function ReportDialog({ initial, onClose }: { initial: Tab; onClose: () =
             </button>
           </div>
         </>
+      ) : tab === "structure" ? (
+        <StructureTab project={project} />
       ) : tab === "wiring" ? (
         <WiringTab floor={floor} wiring={wiring} schedule={dbSched} onAdd={addPoints} onCsv={() => exportWiringCsv(project)} />
       ) : report.score === null ? (
@@ -127,13 +131,17 @@ export function ReportDialog({ initial, onClose }: { initial: Tab; onClose: () =
 type Wiring = ReturnType<typeof wiringReport>;
 
 function WiringTab({ floor, wiring, schedule, onAdd, onCsv }: { floor: FloorPlan; wiring: Wiring; schedule: DbSchedule; onAdd: () => void; onCsv: () => void }) {
+  const showWiring = usePlannerStore((s) => s.project.layers.wiring);
   if (floor.rooms.length === 0) {
     return (
-      <p className="py-6 text-center text-slate-600">
-        {floor.walls.length > 0
-          ? "This floor has walls but no rooms. Automatic wiring works from rooms: add them with the Room tool, or place points by hand from the Wiring symbols."
-          : "Add rooms first, then place electrical points from the Wiring symbols or let the app suggest them."}
-      </p>
+      <div className="py-4">
+        <DetectRoomsHint className="mb-3" />
+        <p className="text-center text-slate-600">
+          {floor.walls.length > 0
+            ? "This floor has no rooms. Wiring works from rooms: detect them from the walls, add them with the Room tool, or place points by hand from the Wiring symbols."
+            : "Add rooms first, then place electrical points from the Wiring symbols or let the app suggest them."}
+        </p>
+      </div>
     );
   }
   // Columns: only the kinds that are placed or still wanted somewhere, so the table stays readable.
@@ -143,6 +151,7 @@ function WiringTab({ floor, wiring, schedule, onAdd, onCsv }: { floor: FloorPlan
       <p className="mb-3 text-xs text-slate-600">
         Points on this floor, per room. 6 A sockets are for light loads (TV, chargers); 16 A for fridge, microwave, iron and washing machine. AC, geyser, hob, washer and EV get dedicated points. Fans, lights, AC, geysers and exhaust fans from the symbol palette count too.
       </p>
+      <DetectRoomsHint className="mb-2" />
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="text-xs uppercase text-slate-600">
@@ -238,7 +247,11 @@ function WiringTab({ floor, wiring, schedule, onAdd, onCsv }: { floor: FloorPlan
           {n}
         </p>
       ))}
-      <div className="mt-4 flex flex-wrap justify-end gap-2">
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+        <label className="mr-auto flex items-center gap-2 text-sm text-slate-800">
+          <input type="checkbox" checked={showWiring} onChange={() => usePlannerStore.getState().toggleLayer("wiring")} />
+          Show wiring on the plan and in 3D
+        </label>
         <button type="button" onClick={onCsv} className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-800 hover:bg-slate-50">
           Download CSV (all floors)
         </button>
@@ -246,6 +259,71 @@ function WiringTab({ floor, wiring, schedule, onAdd, onCsv }: { floor: FloorPlan
           Add typical points to every room
         </button>
       </div>
+    </>
+  );
+}
+
+function StructureTab({ project }: { project: Project }) {
+  const s = useMemo(() => structureLayout(project), [project]);
+  const groups = beamGroups(s);
+  const total = project.floors.length;
+  if (!s.columns.length) return <p className="py-6 text-center text-slate-600">Add rooms first. The frame is laid out from room corners and wall lines.</p>;
+  return (
+    <>
+      <p className="mb-3 rounded bg-amber-50 p-2 text-xs text-slate-800">{STRUCTURE_DISCLAIMER}</p>
+      <h3 className="mb-1 text-sm font-semibold">Columns</h3>
+      <table className="mb-4 w-full text-left text-sm">
+        <thead className="text-xs uppercase text-slate-600">
+          <tr>
+            <th className="py-1">Floor</th>
+            <th className="text-right">Columns</th>
+            <th className="pl-4">Typical section</th>
+          </tr>
+        </thead>
+        <tbody>
+          {s.floors.map((name, i) => {
+            const sec = columnSection(total - i);
+            return (
+              <tr key={name} className="border-t border-slate-100">
+                <td className="py-1">{name}</td>
+                <td className="text-right tabular-nums">{s.columns.filter((c) => c.floor === i).length}</td>
+                <td className="pl-4">{sectionLabel(sec.wMM, sec.dMM)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <h3 className="mb-1 text-sm font-semibold">Beams (one under each floor slab)</h3>
+      <table className="w-full text-left text-sm">
+        <thead className="text-xs uppercase text-slate-600">
+          <tr>
+            <th className="py-1">Floor</th>
+            <th>Section</th>
+            <th className="text-right">Count</th>
+            <th className="text-right">Total length</th>
+          </tr>
+        </thead>
+        <tbody>
+          {groups.map((g) => (
+            <tr key={`${g.floor}-${g.depthMM}`} className="border-t border-slate-100">
+              <td className="py-1">{s.floors[g.floor]}</td>
+              <td>{sectionLabel(g.widthMM, g.depthMM)}</td>
+              <td className="text-right tabular-nums">{g.count}</td>
+              <td className="text-right tabular-nums">
+                {g.totalFt.toFixed(0)} ft ({(g.totalFt * 0.3048).toFixed(0)} m)
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {s.warnings.length > 0 && (
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-red-800">
+          {s.warnings.map((w) => (
+            <li key={w}>{w}</li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-3 text-xs text-slate-600">Show them on the plan with View → Structure (columns, beams): dark squares are columns, dashed orange lines are beams, a red square is a column outside the rooms (an overhang above). Slab thickness is typically 125 mm (5 in).</p>
     </>
   );
 }

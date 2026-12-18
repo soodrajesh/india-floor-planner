@@ -101,7 +101,7 @@ describe("locking and layers", () => {
   });
   it("sanitizes layers and locked flags from stored data", () => {
     const p = sanitizeProject({ layers: { furniture: "no", measures: false }, floors: [{ id: "f", rooms: [{ id: "r", locked: true }] }] });
-    expect(p.layers).toEqual({ furniture: true, openings: true, measures: false, dimensions: true, wiring: true });
+    expect(p.layers).toEqual({ furniture: true, openings: true, measures: false, dimensions: true, wiring: true, structure: false, below: true });
     expect(p.floors[0].rooms[0].locked).toBe(true);
   });
   it("makes floor renames undoable", () => {

@@ -7,6 +7,7 @@ import type {
   Project,
   Room,
   RoofSettings,
+  RoomSide,
   RoomType,
   Selection,
   Tool,
@@ -87,6 +88,10 @@ export interface PlannerState {
   applyTemplate: (templateId: string) => void;
   /** Add the typical electrical points every room is missing. Returns how many were added. */
   addWiringPoints: () => number;
+  /** Turn enclosed wall loops into rooms and type untyped rooms, on every floor, as one undo step. */
+  detectRooms: () => { added: number; retyped: number };
+  /** Line every floor up with the lowest one, as one undo step. Returns how many floors moved. */
+  alignFloors: () => number;
   load3Bhk: () => void;
   straightenAll: () => void;
 
@@ -131,6 +136,8 @@ export interface PlannerState {
   alignNorthUp: () => void;
   setSelectionRotation: (degrees: number) => void;
   flipSelection: (axis: "x" | "y") => void;
+  /** Turn the 3D wall on one side of the selected rooms off or on. */
+  toggleRoomSide: (side: RoomSide) => void;
   setSelectionFill: (fill: string) => void;
   setSelectionName: (name: string) => void;
   setSelectionFeet: (field: SizeField, feet: number) => void;

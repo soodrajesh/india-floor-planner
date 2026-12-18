@@ -7,6 +7,8 @@ import {
   MAX_ROOF_PITCH,
   MIN_ROOF_PITCH,
   PROJECT_SCHEMA_VERSION,
+  type RoofMaterial,
+  type RoomSide,
   type RoofSettings,
   type FloorPlan,
   type Layers,
@@ -114,6 +116,13 @@ function uniqueId(value: unknown, seen: Set<string>): string {
   return id;
 }
 
+const SIDES: readonly RoomSide[] = ["top", "right", "bottom", "left"];
+function sides(v: unknown): RoomSide[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const out = SIDES.filter((s) => v.includes(s));
+  return out.length ? out : undefined;
+}
+
 function sanitizeRoom(raw: Json, seen: Set<string>): Room {
   const type: RoomType = ROOM_TYPES.has(raw.type as RoomType) ? (raw.type as RoomType) : "other";
   return {
@@ -129,6 +138,7 @@ function sanitizeRoom(raw: Json, seen: Set<string>): Room {
     flipX: optBool(raw.flipX),
     flipY: optBool(raw.flipY),
     locked: optBool(raw.locked),
+    openSides: sides(raw.openSides),
   };
 }
 
@@ -197,15 +207,27 @@ function sanitizeLayers(raw: unknown): Layers {
     measures: bool(src.measures, DEFAULT_LAYERS.measures),
     dimensions: bool(src.dimensions, DEFAULT_LAYERS.dimensions),
     wiring: bool(src.wiring, DEFAULT_LAYERS.wiring),
+    structure: bool(src.structure, DEFAULT_LAYERS.structure),
+    below: bool(src.below, DEFAULT_LAYERS.below),
   };
 }
 
 function sanitizeRoof(raw: unknown): RoofSettings {
   const src = isObject(raw) ? raw : {};
+  const material: RoofMaterial = src.material === "slate" ? "slate" : "tin";
+  const picked = color(src.color);
+  // Older plans kept one colour for whichever material was chosen.
+  const legacySlate = material === "slate" && src.slateColor === undefined;
+  const pick = <T extends string>(v: unknown, ok: readonly T[]): Record<string, T> =>
+    isObject(v) ? Object.fromEntries(Object.entries(v).filter(([k, x]) => k.length > 0 && k.length < 80 && ok.includes(x as T)).map(([k, x]) => [k, x as T])) : {};
   return {
     style: src.style === "pitched" ? "pitched" : "flat",
-    color: color(src.color) ?? DEFAULT_ROOF.color,
+    material,
+    materials: pick(src.materials, ["tin", "slate"] as const),
+    color: legacySlate ? DEFAULT_ROOF.color : (picked ?? DEFAULT_ROOF.color),
+    slateColor: (legacySlate ? picked : color(src.slateColor)) ?? DEFAULT_ROOF.slateColor,
     pitch: Math.min(MAX_ROOF_PITCH, Math.max(MIN_ROOF_PITCH, num(src.pitch, DEFAULT_ROOF.pitch))),
+    floors: pick(src.floors, ["flat", "pitched"] as const),
   };
 }
 

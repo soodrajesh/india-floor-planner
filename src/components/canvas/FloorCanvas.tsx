@@ -18,6 +18,8 @@ import { RoomItem } from "@/components/canvas/RoomItem";
 import { Rulers } from "@/components/canvas/Rulers";
 import { SelectionToolbar } from "@/components/canvas/SelectionToolbar";
 import { WallItem } from "@/components/canvas/WallItem";
+import { GhostFloor } from "@/components/canvas/GhostFloor";
+import { StructureOverlay } from "@/components/canvas/StructureOverlay";
 import { WiringLines } from "@/components/canvas/WiringLines";
 import { isWiringSymbol } from "@/lib/electrical/points";
 import { registerStage } from "@/components/canvas/stageRegistry";
@@ -70,6 +72,7 @@ export function FloorCanvas() {
   const fitPlanNonce = usePlannerStore((s) => s.fitPlanNonce);
   const layers = project.layers;
   const floor = project.floors.find((f) => f.id === project.activeFloorId) ?? project.floors[0];
+  const belowFloor = project.floors.filter((f) => f.level < floor.level).sort((a, b) => b.level - a.level)[0];
 
   const [size, setSize] = useState(DEFAULT_SIZE);
   const [marquee, setMarquee] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
@@ -505,6 +508,12 @@ export function FloorCanvas() {
         >
           {project.showGrid ? <GridLayer width={size.w} height={size.h} scale={stageScale} origin={stagePos} /> : <Layer listening={false} />}
 
+          {layers.below && belowFloor && (
+            <Layer listening={false}>
+              <GhostFloor floor={belowFloor} />
+            </Layer>
+          )}
+
           <Layer>
             {floor.rooms.map((room) => (
               <RoomItem key={room.id} room={room} selected={isSelected("room", room.id)} solo={solo} tool={tool} unit={project.unit} dims={layers.dimensions} cb={callbacks} />
@@ -522,6 +531,7 @@ export function FloorCanvas() {
               ) : null,
             )}
             {layers.wiring && <WiringLines floor={floor} />}
+            {layers.structure && <StructureOverlay project={project} floorId={floor.id} />}
             {layers.measures &&
               floor.measures.map((m) => (
               <MeasureItem key={m.id} line={m} unit={project.unit} selected={isSelected("measure", m.id)} solo={solo} tool={tool} cb={callbacks} />
