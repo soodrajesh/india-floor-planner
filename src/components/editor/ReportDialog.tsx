@@ -2,24 +2,36 @@
 
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
-import { exportScheduleCsv } from "@/components/editor/fileActions";
+import { exportScheduleCsv, exportWiringCsv } from "@/components/editor/fileActions";
+import { useUiStore } from "@/components/editor/uiStore";
+import { pointKindOf, POINT_DEFS } from "@/lib/electrical/points";
+import { wiringReport } from "@/lib/electrical/wiring";
 import { floorSchedule } from "@/lib/export/schedule";
 import { COMPASS_NAMES, vastuReport } from "@/lib/plans/vastu";
 import { usePlannerStore } from "@/lib/store/plannerStore";
 import { areaFtToDisplay, ftToDisplay } from "@/lib/units";
 
-/** Room schedule (sizes and areas, with CSV export) and a Vastu check of the active floor. */
-export function ReportDialog({ initial, onClose }: { initial: "schedule" | "vastu"; onClose: () => void }) {
+type Tab = "schedule" | "vastu" | "wiring";
+const TAB_LABEL: Record<Tab, string> = { schedule: "Room schedule", vastu: "Vastu check", wiring: "Wiring check" };
+
+/** Room schedule (sizes and areas, with CSV export), a Vastu check and a wiring check of the active floor. */
+export function ReportDialog({ initial, onClose }: { initial: Tab; onClose: () => void }) {
   const [tab, setTab] = useState(initial);
   const project = usePlannerStore((s) => s.project);
   const floor = project.floors.find((f) => f.id === project.activeFloorId) ?? project.floors[0];
   const schedule = floorSchedule(floor);
   const report = vastuReport(floor, project.northAngle);
+  const hasDb = project.floors.some((f) => f.furniture.some((p) => pointKindOf(p.catalogId) === "db"));
+  const wiring = wiringReport(floor, hasDb);
+  const addPoints = () => {
+    const n = usePlannerStore.getState().addWiringPoints();
+    useUiStore.getState().setNotice(n ? `Added ${n} electrical point${n > 1 ? "s" : ""}. Undo removes them.` : "Every room already has its typical points.");
+  };
 
   return (
-    <Modal title={`${floor.name}: ${tab === "schedule" ? "room schedule" : "Vastu check"}`} onClose={onClose} wide>
+    <Modal title={`${floor.name}: ${TAB_LABEL[tab].toLowerCase()}`} onClose={onClose} wide>
       <div role="tablist" aria-label="Report" className="mb-3 flex gap-1 border-b border-slate-200">
-        {(["schedule", "vastu"] as const).map((id) => (
+        {(["schedule", "vastu", "wiring"] as const).map((id) => (
           <button
             key={id}
             type="button"
@@ -28,7 +40,7 @@ export function ReportDialog({ initial, onClose }: { initial: "schedule" | "vast
             onClick={() => setTab(id)}
             className={`-mb-px border-b-2 px-3 py-1.5 text-sm ${tab === id ? "border-amber-500 font-semibold" : "border-transparent text-slate-600"}`}
           >
-            {id === "schedule" ? "Room schedule" : "Vastu check"}
+            {TAB_LABEL[id]}
           </button>
         ))}
       </div>
@@ -75,6 +87,8 @@ export function ReportDialog({ initial, onClose }: { initial: "schedule" | "vast
             </button>
           </div>
         </>
+      ) : tab === "wiring" ? (
+        <WiringTab floorEmpty={floor.rooms.length === 0} wiring={wiring} onAdd={addPoints} onCsv={() => exportWiringCsv(project)} />
       ) : report.score === null ? (
         <p className="py-6 text-center text-slate-600">Add rooms such as a kitchen, pooja room, master bedroom or toilets to get a Vastu check.</p>
       ) : (
@@ -104,5 +118,104 @@ export function ReportDialog({ initial, onClose }: { initial: "schedule" | "vast
         </>
       )}
     </Modal>
+  );
+}
+
+type Wiring = ReturnType<typeof wiringReport>;
+
+function WiringTab({ floorEmpty, wiring, onAdd, onCsv }: { floorEmpty: boolean; wiring: Wiring; onAdd: () => void; onCsv: () => void }) {
+  if (floorEmpty) return <p className="py-6 text-center text-slate-600">Add rooms first, then place electrical points from the Wiring symbols or let the app suggest them.</p>;
+  const shown = POINT_DEFS.filter((d) => wiring.totals[d.kind]);
+  return (
+    <>
+      <p className="mb-3 text-xs text-slate-600">
+        Points on this floor, per room. 6 A sockets are for light loads (TV, chargers); 16 A sockets for fridge, microwave, iron and washing machine. AC and geyser get dedicated points. Existing fans, lights, AC, geyser and exhaust fans from the symbol palette count too.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="text-xs uppercase text-slate-600">
+            <tr>
+              <th className="py-1">Room</th>
+              {POINT_DEFS.filter((d) => d.kind !== "db").map((d) => (
+                <th key={d.kind} className="px-1 text-right" title={d.name}>
+                  {d.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {wiring.rows.map((row) => (
+              <tr key={row.roomId} className="border-t border-slate-100 align-top">
+                <td className="py-1">
+                  {row.roomName}
+                  {row.warnings.map((w) => (
+                    <div key={w} className="text-xs text-amber-700">
+                      ⚠️ {w}
+                    </div>
+                  ))}
+                </td>
+                {POINT_DEFS.filter((d) => d.kind !== "db").map((d) => {
+                  const have = row.counts[d.kind] ?? 0;
+                  const short = row.missing.find((m) => m.kind === d.kind)?.short ?? 0;
+                  return (
+                    <td key={d.kind} className={`px-1 text-right ${short ? "text-amber-700" : ""}`} title={short ? `${short} fewer than typical` : undefined}>
+                      {have || "·"}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="border-t-2 border-slate-300 font-semibold">
+              <td className="py-1">Total{wiring.unassigned ? ` (${wiring.unassigned} outside rooms)` : ""}</td>
+              {POINT_DEFS.filter((d) => d.kind !== "db").map((d) => (
+                <td key={d.kind} className="px-1 text-right">
+                  {wiring.totals[d.kind] ?? 0}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p className="mt-1 text-xs text-slate-600">Amber numbers are below the typical count for that room type.{shown.length === 0 ? " No points placed yet." : ""}</p>
+
+      {wiring.circuits.length > 0 && (
+        <>
+          <h3 className="mt-4 text-sm font-semibold">Suggested circuits</h3>
+          <table className="mt-1 w-full text-left text-sm">
+            <thead className="text-xs uppercase text-slate-600">
+              <tr>
+                <th className="py-1">Circuit</th>
+                <th>Breaker</th>
+                <th>Wire</th>
+              </tr>
+            </thead>
+            <tbody>
+              {wiring.circuits.map((c) => (
+                <tr key={c.name} className="border-t border-slate-100">
+                  <td className="py-1">{c.name}</td>
+                  <td>{c.breaker}</td>
+                  <td>{c.wire}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+      {wiring.notes.map((n) => (
+        <p key={n} className="mt-2 text-xs text-slate-600">
+          {n}
+        </p>
+      ))}
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
+        <button type="button" onClick={onCsv} className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-800 hover:bg-slate-50">
+          Download CSV (all floors)
+        </button>
+        <button type="button" onClick={onAdd} className="rounded bg-amber-400 px-3 py-1.5 text-sm font-semibold text-slate-900 hover:bg-amber-300">
+          Add typical points to every room
+        </button>
+      </div>
+    </>
   );
 }

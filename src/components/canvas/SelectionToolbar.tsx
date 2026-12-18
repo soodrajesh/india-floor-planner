@@ -3,6 +3,7 @@
 import { ArrowDownToLine, ArrowUpToLine, Copy, FlipHorizontal, Lock, RotateCw, Trash2, Unlock, type LucideIcon } from "lucide-react";
 import type { Bounds } from "@/lib/geometry/transform";
 import { usePlannerStore } from "@/lib/store/plannerStore";
+import { isCoarsePointer } from "./handleSize";
 
 const ACTIONS: Array<{ icon: LucideIcon; label: string; run: () => void }> = [
   { icon: RotateCw, label: "Rotate 90°", run: () => usePlannerStore.getState().rotateSelection(90) },
@@ -30,12 +31,13 @@ export function SelectionToolbar({
     const f = s.activeFloor();
     return s.selection.some((item) => [...f.rooms, ...f.walls, ...f.openings, ...f.furniture].find((x) => x.id === item.id)?.locked);
   });
-  const width = ACTIONS.length * 30 + 8;
+  const coarse = isCoarsePointer();
+  const width = ACTIONS.length * (coarse ? 44 : 30) + 8;
   const centerX = origin.x + (bounds.x + bounds.width / 2) * scale;
   const topY = origin.y + bounds.y * scale;
   const bottomY = origin.y + (bounds.y + bounds.height) * scale;
   // sit above the rotate knob, or below the item when there is no room above
-  const above = topY - 84;
+  const above = topY - (coarse ? 110 : 84);
   const y = above > 28 ? above : Math.min(bottomY + 14, viewport.h - 44);
   const x = Math.max(8, Math.min(centerX - width / 2, viewport.w - width - 8));
   if (bottomY < 0 || topY > viewport.h) return null;
@@ -58,7 +60,7 @@ export function SelectionToolbar({
           title={title}
           aria-label={title}
           onClick={run}
-          className={`flex h-7 w-7 items-center justify-center rounded hover:bg-amber-50 ${label === "Delete" ? "hover:text-red-600" : ""}`}
+          className={`flex items-center justify-center rounded hover:bg-amber-50 ${coarse ? "h-11 w-11" : "h-7 w-7"} ${label === "Delete" ? "hover:text-red-600" : ""}`}
         >
           <Icon className="h-4 w-4" aria-hidden />
         </button>

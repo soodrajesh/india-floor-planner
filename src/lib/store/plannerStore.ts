@@ -3,6 +3,8 @@
 import { create } from "zustand";
 import { DEFAULT_STAGE_POS, HISTORY_LIMIT, MIN_BOX_PX, PX_PER_FT } from "@/lib/constants";
 import { newId } from "@/lib/id";
+import { pointKindOf } from "@/lib/electrical/points";
+import { suggestPoints } from "@/lib/electrical/wiring";
 import { build3BhkFloor } from "@/lib/plans/plan3bhk";
 import { applyTemplateToProject, createDefaultProject, getTemplate } from "@/lib/plans/templates";
 import { placeCatalogAt as applyCatalogPlacement } from "@/lib/geometry/placement";
@@ -240,6 +242,16 @@ export const usePlannerStore = create<PlannerState>((set, get) => {
     },
 
     straightenAll: () => editFloor(straightenFloor, { history: true }),
+
+    addWiringPoints: () => {
+      const { project } = get();
+      const activeId = project.activeFloorId;
+      // One distribution board serves the whole home, so another floor having it counts.
+      const hasDb = project.floors.some((f) => f.id !== activeId && f.furniture.some((p) => pointKindOf(p.catalogId) === "db"));
+      const added = suggestPoints(get().activeFloor(), hasDb);
+      if (added.length) editFloor((f) => ({ ...f, furniture: [...f.furniture, ...added] }), { history: true, selection: added.map((p) => ({ kind: "furniture" as const, id: p.id })) });
+      return added.length;
+    },
 
     // ---- placement and drawing ----
 

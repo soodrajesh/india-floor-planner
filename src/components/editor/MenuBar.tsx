@@ -1,55 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { confirmDialog, promptDialog } from "@/components/ui/dialogs";
-import { applyTemplateWithConfirm } from "@/components/editor/templateActions";
-import { INDIAN_TEMPLATES } from "@/lib/plans/templates";
-import { MAX_ZOOM, MIN_ZOOM, DEFAULT_STAGE_POS } from "@/lib/constants";
-import { useUiStore } from "@/components/editor/uiStore";
-import { usePlannerStore } from "@/lib/store/plannerStore";
-import { zoomBy } from "@/components/canvas/viewport";
+import { ChevronDown } from "lucide-react";
+import { useMenus, type Menu, type MenuBarActions } from "@/components/editor/menus";
+import { Modal } from "@/components/ui/Modal";
 
-interface MenuItem {
-  label: string;
-  action: () => void;
-  disabled?: boolean;
-}
+export type { MenuBarActions } from "@/components/editor/menus";
 
-/** A non-clickable group title inside a menu. */
-interface MenuHeading {
-  heading: string;
-}
-
-interface Menu {
-  label: string;
-  items: Array<MenuItem | MenuHeading>;
-}
-
-export interface MenuBarActions {
-  onNewPlan: () => void;
-  onOpenFile: () => void;
-  onExportJson: () => void;
-  onExportPng: () => void;
-  onExportPdf: () => void;
-  onExportDxf: () => void;
-  onShareLink: () => void;
-}
-
-/** Ask before replacing drawn work. Nothing to lose on an empty floor. */
-async function confirmReplace(what: string): Promise<boolean> {
-  const floor = usePlannerStore.getState().activeFloor();
-  const hasWork = floor.rooms.length + floor.furniture.length + floor.walls.length + floor.openings.length > 0;
-  return !hasWork || confirmDialog(`${what} replaces everything on this floor. You can undo it.`, { title: "Replace this floor?", confirmLabel: "Replace" });
-}
-
+/** Desktop: a row of dropdowns. */
 export function MenuBar({ actions }: { actions: MenuBarActions }) {
-  const project = usePlannerStore((s) => s.project);
-  const stageScale = usePlannerStore((s) => s.stageScale);
+  const menus = useMenus(actions);
   const [open, setOpen] = useState<string | null>(null);
   /** Where the open dropdown sits. Fixed positioning keeps it from being clipped by the scrolling header. */
   const [anchor, setAnchor] = useState<{ left: number; top: number } | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const store = usePlannerStore.getState;
 
   useEffect(() => {
     if (!open) return;
@@ -65,105 +29,10 @@ export function MenuBar({ actions }: { actions: MenuBarActions }) {
     };
   }, [open]);
 
-  const setNorth = async () => {
-    const raw = await promptDialog("Angle from screen-up, clockwise, to geographic north, in degrees (0 to 359).", String(Math.round(project.northAngle)), "Set north angle");
-    if (raw === null) return;
-    const deg = parseFloat(raw);
-    if (Number.isFinite(deg)) store().setNorthAngle(deg);
-  };
-
-  const templateItems = (list: typeof INDIAN_TEMPLATES): MenuItem[] => list.map((t) => ({ label: t.name, action: () => void applyTemplateWithConfirm(t.id) }));
-  const flats = INDIAN_TEMPLATES.filter((t) => t.category === "flat");
-  const houses = INDIAN_TEMPLATES.filter((t) => t.category === "house");
-
-  const menus: Menu[] = [
-    {
-      label: "File",
-      items: [
-        { label: "New plan", action: actions.onNewPlan },
-        { label: "My plans…", action: () => useUiStore.getState().openDialog("plans") },
-        { label: "Open JSON…", action: actions.onOpenFile },
-        { label: "Export JSON", action: actions.onExportJson },
-        { label: "Export PDF (A4 sheet)", action: actions.onExportPdf },
-        { label: "Export PNG", action: actions.onExportPng },
-        { label: "Export DXF (CAD)", action: actions.onExportDxf },
-        { label: "Copy share link", action: actions.onShareLink },
-      ],
-    },
-    {
-      label: "Home",
-      items: [
-        { label: "Select", action: () => store().setTool("select") },
-        { label: "Select all", action: () => store().selectAll() },
-        { label: "Pan", action: () => store().setTool("pan") },
-        { label: "Measure", action: () => store().setTool("measure") },
-        { label: "Add wall", action: () => store().setTool("wall") },
-        { label: "Add door", action: () => store().setTool("door") },
-        { label: "Add window", action: () => store().setTool("window") },
-        { label: "Undo", action: () => store().undo() },
-        { label: "Redo", action: () => store().redo() },
-      ],
-    },
-    {
-      label: "Templates",
-      items: [
-        { label: "Browse all with previews…", action: () => useUiStore.getState().openDialog("templates") },
-        { heading: "Flats" },
-        ...templateItems(flats),
-        { heading: "Independent houses: 2 BHK" },
-        ...templateItems(houses.filter((t) => t.bhk === 2)),
-        { heading: "Independent houses: 3 BHK" },
-        ...templateItems(houses.filter((t) => t.bhk === 3)),
-        { heading: "Independent houses: 4 BHK" },
-        ...templateItems(houses.filter((t) => t.bhk === 4)),
-        { heading: "Sample" },
-        { label: "Furnished 3 BHK (sample)", action: async () => (await confirmReplace("The sample plan")) && store().load3Bhk() },
-      ],
-    },
-    {
-      label: "Design",
-      items: [
-        { label: project.unit === "ft" ? "Use metres" : "Use feet", action: () => store().setUnit(project.unit === "ft" ? "m" : "ft") },
-        { label: project.showGrid ? "Hide grid" : "Show grid", action: () => store().toggleGrid() },
-        { label: project.snapToGrid ? "Snap to grid: on" : "Snap to grid: off", action: () => store().toggleSnap() },
-        { label: project.snapToObjects ? "Edge snap: on" : "Edge snap: off", action: () => store().toggleSnapObjects() },
-        { label: project.showVastu ? "Hide Vastu hints" : "Show Vastu hints", action: () => store().toggleVastu() },
-        { label: `Set north angle… (now ${Math.round(project.northAngle)}°)`, action: () => setNorth() },
-        { label: "Rotate plan 90° clockwise", action: () => store().rotatePlan(90) },
-        { label: "Rotate plan 90° anticlockwise", action: () => store().rotatePlan(-90) },
-        { label: "Rotate plan so north is up", action: () => store().alignNorthUp(), disabled: Math.round(project.northAngle) === 0 },
-      ],
-    },
-    {
-      label: "View",
-      items: [
-        { label: `${project.layers.furniture ? "✓" : "  "} Furniture`, action: () => store().toggleLayer("furniture") },
-        { label: `${project.layers.openings ? "✓" : "  "} Doors and windows`, action: () => store().toggleLayer("openings") },
-        { label: `${project.layers.measures ? "✓" : "  "} Measurements`, action: () => store().toggleLayer("measures") },
-        { label: `${project.layers.dimensions ? "✓" : "  "} Dimension labels`, action: () => store().toggleLayer("dimensions") },
-        { label: "Room schedule…", action: () => useUiStore.getState().openDialog("schedule") },
-        { label: "Vastu check…", action: () => useUiStore.getState().openDialog("vastu") },
-      ],
-    },
-    {
-      label: "Page",
-      items: [
-        { label: "Zoom in", action: () => zoomBy(1.25), disabled: stageScale >= MAX_ZOOM },
-        { label: "Zoom out", action: () => zoomBy(1 / 1.25), disabled: stageScale <= MIN_ZOOM },
-        { label: "Fit plan", action: () => store().requestFitToPlan() },
-        { label: "100%", action: () => store().setStageView(1, { ...DEFAULT_STAGE_POS }) },
-      ],
-    },
-    {
-      label: "Help",
-      items: [{ label: "Keyboard and mouse…", action: () => useUiStore.getState().openDialog("help") }],
-    },
-  ];
-
   return (
-    <div ref={barRef} className="flex items-center gap-0.5 overflow-x-auto">
+    <div ref={barRef} className="hidden items-center gap-0.5 desk:flex">
       {menus.map((menu) => (
-        <div key={menu.label} className="relative z-30">
+        <div key={menu.label}>
           <button
             type="button"
             aria-haspopup="menu"
@@ -189,19 +58,19 @@ export function MenuBar({ actions }: { actions: MenuBarActions }) {
                     {item.heading}
                   </div>
                 ) : (
-                <button
-                  key={item.label}
-                  type="button"
-                  role="menuitem"
-                  disabled={item.disabled}
-                  className="block w-full px-3 py-1.5 text-left hover:bg-amber-50 disabled:text-slate-600 disabled:hover:bg-transparent"
-                  onClick={() => {
-                    item.action();
-                    setOpen(null);
-                  }}
-                >
-                  {item.label}
-                </button>
+                  <button
+                    key={item.label}
+                    type="button"
+                    role="menuitem"
+                    disabled={item.disabled}
+                    className="block w-full px-3 py-1.5 text-left hover:bg-amber-50 disabled:text-slate-600 disabled:hover:bg-transparent"
+                    onClick={() => {
+                      item.action();
+                      setOpen(null);
+                    }}
+                  >
+                    {item.label}
+                  </button>
                 ),
               )}
             </div>
@@ -209,5 +78,55 @@ export function MenuBar({ actions }: { actions: MenuBarActions }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/** Phone: every menu in one sheet, as sections you tap open. Items are big enough for a thumb. */
+export function MobileMenuSheet({ actions, onClose }: { actions: MenuBarActions; onClose: () => void }) {
+  const menus: Menu[] = useMenus(actions);
+  const [open, setOpen] = useState<string | null>("File");
+  return (
+    <Modal title="Menu" onClose={onClose}>
+      <ul className="-mx-4 -my-3 divide-y divide-slate-100">
+        {menus.map((menu) => (
+          <li key={menu.label}>
+            <button
+              type="button"
+              aria-expanded={open === menu.label}
+              onClick={() => setOpen(open === menu.label ? null : menu.label)}
+              className="flex min-h-12 w-full items-center justify-between px-4 text-left text-base font-semibold"
+            >
+              {menu.label}
+              <ChevronDown className={`h-5 w-5 transition-transform ${open === menu.label ? "rotate-180" : ""}`} aria-hidden />
+            </button>
+            {open === menu.label && (
+              <div role="menu" className="bg-slate-50 pb-1">
+                {menu.items.map((item) =>
+                  "heading" in item ? (
+                    <div key={item.heading} role="presentation" className="px-6 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                      {item.heading}
+                    </div>
+                  ) : (
+                    <button
+                      key={item.label}
+                      type="button"
+                      role="menuitem"
+                      disabled={item.disabled}
+                      className="flex min-h-11 w-full items-center px-6 text-left text-sm disabled:text-slate-600"
+                      onClick={() => {
+                        onClose();
+                        item.action();
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  ),
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Modal>
   );
 }

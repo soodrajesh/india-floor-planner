@@ -50,6 +50,7 @@ export const SYMBOL_LIBRARIES = [
   { id: "office", name: "Office" },
   { id: "utility", name: "Utility" },
   { id: "lighting", name: "Lighting" },
+  { id: "wiring", name: "Wiring" },
   { id: "decor", name: "Decor" },
   { id: "outdoor", name: "Outdoor" },
   { id: "garage", name: "Garage" },

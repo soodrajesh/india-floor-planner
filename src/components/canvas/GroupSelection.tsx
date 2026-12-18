@@ -6,16 +6,17 @@ import type Konva from "konva";
 import { usePlannerStore } from "@/lib/store/plannerStore";
 import type { Bounds } from "@/lib/geometry/transform";
 import { worldPointer } from "./viewport";
+import { useHandleSizes } from "./handleSize";
 
-const KNOB_OFFSET = 34;
 
 /** Dashed frame around a multi-selection with one knob that turns the whole group. Shift snaps to 15°. */
 export function GroupSelection({ bounds }: { bounds: Bounds }) {
+  const { radius, reach } = useHandleSizes();
   const labelRef = useRef<Konva.Text>(null);
   const guideRef = useRef<Konva.Line>(null);
   const cx = bounds.x + bounds.width / 2;
   const cy = bounds.y + bounds.height / 2;
-  const knobY = bounds.y - KNOB_OFFSET;
+  const knobY = bounds.y - reach - 8;
 
   const angleFor = (e: Konva.KonvaEventObject<DragEvent>) => {
     const world = worldPointer(e.target.getStage());
@@ -44,7 +45,7 @@ export function GroupSelection({ bounds }: { bounds: Bounds }) {
       <Circle
         x={cx}
         y={knobY}
-        radius={9}
+        radius={radius}
         name="rotate-handle"
         fill="#2563eb"
         stroke="#ffffff"

@@ -1,5 +1,6 @@
 import type { RoomType } from "@/lib/types";
 import { CC0_FURNITURE, SYMBOL_SRC } from "@/lib/catalog/cc0Symbols";
+import { WIRING_CATALOG } from "@/lib/electrical/points";
 
 export type CatalogCategory =
   | "Rooms"
@@ -182,6 +183,7 @@ export const OBJECT_CATALOG: CatalogItem[] = [
   { id: "gazebo", name: "Gazebo", category: "Living", kind: "furniture", widthFt: 10, heightFt: 10, icon: "", fill: "#fef3c7", symbolGroup: "outdoor", symbolFile: "/symbols/india/gazebo.svg" },
   { id: "plunge-pool", name: "Plunge Pool", category: "Living", kind: "furniture", widthFt: 8, heightFt: 12, icon: "", fill: "#bae6fd", symbolGroup: "outdoor", symbolFile: "/symbols/india/plunge-pool.svg" },
   ...CC0_FURNITURE,
+  ...WIRING_CATALOG,
   { id: "door-30", name: "Door 2′6″", category: "Doors", kind: "opening", widthFt: 2.5, heightFt: 0.5, icon: "🚪", openingType: "door", openingStyle: "single", symbolGroup: "doors" },
   { id: "door-36", name: "Door 3′6″", category: "Doors", kind: "opening", widthFt: 3.5, heightFt: 0.5, icon: "🚪", openingType: "door", openingStyle: "single", symbolGroup: "doors" },
   { id: "door-toilet", name: "Toilet Door", category: "Doors", kind: "opening", widthFt: 2.5, heightFt: 0.5, icon: "🚪", openingType: "door", openingStyle: "single", symbolGroup: "doors" },

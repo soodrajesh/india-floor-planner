@@ -2,6 +2,7 @@
 
 import { Rect } from "react-konva";
 import type { HandleId } from "@/lib/geometry/resizeHandle";
+import { useHandleSizes } from "./handleSize";
 
 const HANDLES: Array<[HandleId, number, number]> = [
   ["nw", 0, 0],
@@ -26,7 +27,7 @@ export function GrowHandles({
   edgesOnly?: boolean;
   onStart: (handle: HandleId) => void;
 }) {
-  const size = 9;
+  const { size } = useHandleSizes();
   return (
     <>
       {HANDLES.filter(([id]) => !edgesOnly || id === "e" || id === "w").map(([id, ux, uy]) => (

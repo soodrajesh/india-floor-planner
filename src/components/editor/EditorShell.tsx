@@ -6,7 +6,8 @@ import { Menu } from "lucide-react";
 import { copyShareLink, exportDxf, exportJson, exportPdf, exportPng, readPlanFile } from "@/components/editor/fileActions";
 import { FloorTabs } from "@/components/editor/FloorTabs";
 import { HelpDialog } from "@/components/editor/HelpDialog";
-import { MenuBar } from "@/components/editor/MenuBar";
+import { MenuBar, MobileMenuSheet } from "@/components/editor/MenuBar";
+import { EditSheet, MobileBar, MobileSelectionChip, MoreSheet } from "@/components/editor/MobileChrome";
 import { PlansDialog } from "@/components/editor/PlansDialog";
 import { TemplatesDialog } from "@/components/editor/TemplatesDialog";
 import { ReportDialog } from "@/components/editor/ReportDialog";
@@ -45,6 +46,12 @@ export function EditorShell() {
   const fileRef = useRef<HTMLInputElement>(null);
   const store = usePlannerStore.getState;
 
+  // Open with the whole plan in view; a phone would otherwise show one corner at 100%.
+  useEffect(() => {
+    const floor = usePlannerStore.getState().activeFloor();
+    if (floor.rooms.length || floor.furniture.length) usePlannerStore.getState().requestFitToPlan();
+  }, []);
+
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(null), NOTICE_MS);
@@ -53,7 +60,7 @@ export function EditorShell() {
 
   // On a phone the panel is a drawer: close it once a tool or symbol has been picked so the plan is in view.
   useEffect(() => {
-    if (window.matchMedia("(max-width: 767px)").matches && (tool !== "select" || pendingLabel)) setSidebarOpen(false);
+    if (window.matchMedia("not all and (min-width: 768px) and (min-height: 501px)").matches && (tool !== "select" || pendingLabel)) setSidebarOpen(false);
   }, [tool, pendingLabel, setSidebarOpen]);
 
   const startNewPlan = async () => {
@@ -102,29 +109,28 @@ export function EditorShell() {
 
   return (
     <div className="flex h-dvh flex-col bg-[#e8eaed] text-slate-800">
-      <header className="relative z-30 flex h-10 items-center gap-1 border-b border-slate-300 bg-white px-2 text-xs sm:px-3">
+      <header className="relative z-30 flex min-h-12 short:min-h-11 items-center gap-1 border-b border-slate-300 bg-white px-2 pt-[env(safe-area-inset-top)] text-xs desk:min-h-10 desk:px-3">
         <button
           type="button"
-          aria-label="Toggle tools panel"
-          aria-expanded={sidebarOpen}
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="flex h-8 w-8 items-center justify-center rounded hover:bg-slate-100 md:hidden"
+          aria-label="Open menu"
+          onClick={() => openDialog("menu")}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded hover:bg-slate-100 desk:hidden"
         >
-          <Menu className="h-4 w-4" aria-hidden />
+          <Menu className="h-5 w-5" aria-hidden />
         </button>
-        <span className="mr-1 hidden text-sm font-bold tracking-tight text-slate-900 sm:inline">HomeSketch</span>
+        <span className="mr-1 hidden text-sm font-bold tracking-tight text-slate-900 desk:inline">HomeSketch</span>
         <MenuBar actions={actions} />
         <input
           aria-label="Plan name"
           value={projectName}
           onChange={(e) => store().setProjectName(e.target.value)}
           maxLength={80}
-          className="ml-auto hidden w-40 rounded border border-transparent px-2 py-0.5 text-right text-slate-600 hover:border-slate-300 focus:border-slate-400 focus:text-slate-900 lg:block"
+          className="min-w-0 flex-1 truncate rounded border border-transparent px-2 py-1 text-sm font-semibold text-slate-900 hover:border-slate-300 focus:border-slate-400 desk:ml-auto desk:w-40 desk:flex-none desk:py-0.5 desk:text-right desk:text-xs desk:font-normal desk:text-slate-600 desk:focus:text-slate-900"
         />
-        <button type="button" onClick={startNewPlan} className="ml-auto rounded border border-slate-300 px-3 py-1 font-semibold lg:ml-0">
+        <button type="button" onClick={startNewPlan} className="hidden rounded border border-slate-300 px-3 py-1 font-semibold desk:block">
           New
         </button>
-        <button type="button" onClick={actions.onExportJson} className="rounded bg-amber-400 px-3 py-1 font-semibold text-slate-900">
+        <button type="button" onClick={actions.onExportJson} className="h-11 shrink-0 rounded bg-amber-400 px-3 text-sm font-semibold text-slate-900 desk:h-auto desk:py-1 desk:text-xs">
           Export
         </button>
         <input
@@ -143,9 +149,9 @@ export function EditorShell() {
       <Ribbon onExport={actions.onExportJson} />
 
       <div className="relative flex min-h-0 flex-1">
-        {sidebarOpen && <button type="button" aria-label="Close tools panel" className="fixed inset-0 z-30 bg-slate-900/30 md:hidden" onClick={() => setSidebarOpen(false)} />}
+        {sidebarOpen && <button type="button" aria-label="Close tools panel" className="fixed inset-0 z-30 bg-slate-900/30 desk:hidden" onClick={() => setSidebarOpen(false)} />}
         <aside
-          className={`${sidebarOpen ? "fixed inset-y-0 left-0 z-40 flex pt-10 shadow-xl" : "hidden"} w-[248px] shrink-0 flex-col border-r border-slate-300 bg-white md:static md:z-auto md:flex md:pt-0 md:shadow-none`}
+          className={`${sidebarOpen ? "fixed inset-y-0 left-0 z-40 flex pb-[calc(3.5rem+env(safe-area-inset-bottom))] pt-[calc(3rem+env(safe-area-inset-top))] shadow-xl" : "hidden"} w-[248px] shrink-0 flex-col border-r border-slate-300 bg-white desk:static desk:z-auto desk:flex desk:pb-0 desk:pt-0 desk:shadow-none`}
         >
           <ToolPanel />
           <SymbolPalette />
@@ -163,15 +169,20 @@ export function EditorShell() {
             </div>
           )}
           <FloorCanvas />
+          <MobileSelectionChip />
         </main>
       </div>
 
       <FloorTabs />
       <StatusBar />
+      <MobileBar />
 
+      {dialog === "menu" && <MobileMenuSheet actions={actions} onClose={() => openDialog(null)} />}
+      {dialog === "more" && <MoreSheet onExport={actions.onExportJson} onClose={() => openDialog(null)} />}
+      {dialog === "edit" && <EditSheet onClose={() => openDialog(null)} />}
       {dialog === "templates" && <TemplatesDialog onClose={() => openDialog(null)} />}
       {dialog === "plans" && <PlansDialog onClose={() => openDialog(null)} />}
-      {(dialog === "schedule" || dialog === "vastu") && <ReportDialog initial={dialog} onClose={() => openDialog(null)} />}
+      {(dialog === "schedule" || dialog === "vastu" || dialog === "wiring") && <ReportDialog initial={dialog} onClose={() => openDialog(null)} />}
       {dialog === "help" && <HelpDialog onClose={() => openDialog(null)} />}
       <DialogHost />
     </div>

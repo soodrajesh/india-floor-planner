@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type DialogId = "templates" | "plans" | "schedule" | "vastu" | "help";
+export type DialogId = "menu" | "more" | "edit" | "templates" | "plans" | "schedule" | "vastu" | "wiring" | "help";
 
 interface UiState {
   dialog: DialogId | null;

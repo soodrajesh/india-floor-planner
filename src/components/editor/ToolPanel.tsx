@@ -21,7 +21,7 @@ function ToolChip({ active, onClick, icon: Icon, label }: { active: boolean; onC
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`flex flex-col items-center rounded py-1 text-[10px] ${active ? "bg-amber-100 text-amber-900" : "hover:bg-slate-100"}`}
+      className={`flex flex-col items-center rounded py-1 text-[10px] pointer-coarse:py-3 pointer-coarse:text-xs ${active ? "bg-amber-100 text-amber-900" : "hover:bg-slate-100"}`}
     >
       <Icon className="h-4 w-4" aria-hidden />
       {label}
@@ -62,7 +62,7 @@ export function ToolPanel() {
         type="button"
         aria-pressed={tool === "door"}
         onClick={() => setTool("door")}
-        className="mx-2 mb-1 flex items-center gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-slate-100"
+        className="mx-2 mb-1 flex items-center gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-slate-100 pointer-coarse:py-3 pointer-coarse:text-sm"
       >
         <DoorOpen className="h-3.5 w-3.5" aria-hidden /> Add door
       </button>
@@ -70,7 +70,7 @@ export function ToolPanel() {
         type="button"
         aria-pressed={tool === "window"}
         onClick={() => setTool("window")}
-        className="mx-2 mb-1 rounded px-2 py-1.5 text-left text-xs hover:bg-slate-100"
+        className="mx-2 mb-1 rounded px-2 py-1.5 text-left text-xs hover:bg-slate-100 pointer-coarse:py-3 pointer-coarse:text-sm"
       >
         Add window
       </button>

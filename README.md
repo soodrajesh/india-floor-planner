@@ -9,6 +9,7 @@ Browser-based floor planner for Indian apartments and villas. Everything runs cl
 - **Templates:** a top-level Templates menu and a preview gallery with 20 Indian layouts: flats from 1 RK to 4 BHK, and independent houses (ground floor, G+1, G+2) in 2, 3 and 4 BHK, plus narrow 20×40 row houses. Each comes furnished, with passages, doors on shared walls, windows on outside walls, and the staircase aligned on every floor
 - **Plan-level:** multiple floors, rotate the whole plan to face north, layers (furniture, doors and windows, measurements, dimension labels)
 - **Units:** feet and inches or metres, sq ft or sq m, scale bar, type any size (`12' 6"`, `78"`, `3.5` in metres)
+- **Wiring:** 12 electrical point symbols in Indian convention (light, fan, exhaust, switch board, 6 A and 16 A sockets, dedicated AC and geyser, TV/data, DB, call bell). A Wiring check counts points per room against typical Indian recipes, flags gaps (no light, no exhaust or geyser in a bathroom, no 16 A socket in a kitchen), suggests circuits and breaker and wire sizes, exports CSV, and can add every missing point in one undoable step
 - **Reports:** room schedule with CSV, Vastu check (per room and entrance) with score
 - **Export and share:** JSON, PNG, A4 PDF with title block and north arrow, DXF for CAD, and a share link that carries the whole plan in the URL (nothing uploaded)
 - **Input:** mouse, trackpad, touch (tap, two-finger pinch and pan) and pen; phone layout with a tools drawer; keyboard access to every item through the item list
@@ -51,6 +52,7 @@ src/
     geometry/             Placement, snapping, guides, transforms, joined resize, straighten, fit-to-view
     catalog/              Symbol catalog and palette libraries
     plans/                Template data, the layout engine (doors, windows, furniture), sample 3 BHK, Vastu rules
+    electrical/           Wiring point kinds, per-room recipes, wiring report and point suggester
     export/               Schedule + CSV, DXF, PDF sheet, share link codec
 e2e/                      Playwright specs (desktop and phone)
 docs/adr/                 Architecture decision records

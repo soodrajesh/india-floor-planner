@@ -1,0 +1,1917 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for lib/plans/layoutEngine.ts</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="../../theme.js"></script>
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        
+        <label class="theme-select quiet">
+            Theme
+            <select id="themeSelect" autocomplete="off">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="legacy">Legacy</option>
+            </select>
+        </label>
+
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">lib/plans</a> layoutEngine.ts</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">99.46% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>369/371</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">92.82% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>362/390</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>46/46</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>308/308</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line high'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a>
+<a name='L221'></a><a href='#L221'>221</a>
+<a name='L222'></a><a href='#L222'>222</a>
+<a name='L223'></a><a href='#L223'>223</a>
+<a name='L224'></a><a href='#L224'>224</a>
+<a name='L225'></a><a href='#L225'>225</a>
+<a name='L226'></a><a href='#L226'>226</a>
+<a name='L227'></a><a href='#L227'>227</a>
+<a name='L228'></a><a href='#L228'>228</a>
+<a name='L229'></a><a href='#L229'>229</a>
+<a name='L230'></a><a href='#L230'>230</a>
+<a name='L231'></a><a href='#L231'>231</a>
+<a name='L232'></a><a href='#L232'>232</a>
+<a name='L233'></a><a href='#L233'>233</a>
+<a name='L234'></a><a href='#L234'>234</a>
+<a name='L235'></a><a href='#L235'>235</a>
+<a name='L236'></a><a href='#L236'>236</a>
+<a name='L237'></a><a href='#L237'>237</a>
+<a name='L238'></a><a href='#L238'>238</a>
+<a name='L239'></a><a href='#L239'>239</a>
+<a name='L240'></a><a href='#L240'>240</a>
+<a name='L241'></a><a href='#L241'>241</a>
+<a name='L242'></a><a href='#L242'>242</a>
+<a name='L243'></a><a href='#L243'>243</a>
+<a name='L244'></a><a href='#L244'>244</a>
+<a name='L245'></a><a href='#L245'>245</a>
+<a name='L246'></a><a href='#L246'>246</a>
+<a name='L247'></a><a href='#L247'>247</a>
+<a name='L248'></a><a href='#L248'>248</a>
+<a name='L249'></a><a href='#L249'>249</a>
+<a name='L250'></a><a href='#L250'>250</a>
+<a name='L251'></a><a href='#L251'>251</a>
+<a name='L252'></a><a href='#L252'>252</a>
+<a name='L253'></a><a href='#L253'>253</a>
+<a name='L254'></a><a href='#L254'>254</a>
+<a name='L255'></a><a href='#L255'>255</a>
+<a name='L256'></a><a href='#L256'>256</a>
+<a name='L257'></a><a href='#L257'>257</a>
+<a name='L258'></a><a href='#L258'>258</a>
+<a name='L259'></a><a href='#L259'>259</a>
+<a name='L260'></a><a href='#L260'>260</a>
+<a name='L261'></a><a href='#L261'>261</a>
+<a name='L262'></a><a href='#L262'>262</a>
+<a name='L263'></a><a href='#L263'>263</a>
+<a name='L264'></a><a href='#L264'>264</a>
+<a name='L265'></a><a href='#L265'>265</a>
+<a name='L266'></a><a href='#L266'>266</a>
+<a name='L267'></a><a href='#L267'>267</a>
+<a name='L268'></a><a href='#L268'>268</a>
+<a name='L269'></a><a href='#L269'>269</a>
+<a name='L270'></a><a href='#L270'>270</a>
+<a name='L271'></a><a href='#L271'>271</a>
+<a name='L272'></a><a href='#L272'>272</a>
+<a name='L273'></a><a href='#L273'>273</a>
+<a name='L274'></a><a href='#L274'>274</a>
+<a name='L275'></a><a href='#L275'>275</a>
+<a name='L276'></a><a href='#L276'>276</a>
+<a name='L277'></a><a href='#L277'>277</a>
+<a name='L278'></a><a href='#L278'>278</a>
+<a name='L279'></a><a href='#L279'>279</a>
+<a name='L280'></a><a href='#L280'>280</a>
+<a name='L281'></a><a href='#L281'>281</a>
+<a name='L282'></a><a href='#L282'>282</a>
+<a name='L283'></a><a href='#L283'>283</a>
+<a name='L284'></a><a href='#L284'>284</a>
+<a name='L285'></a><a href='#L285'>285</a>
+<a name='L286'></a><a href='#L286'>286</a>
+<a name='L287'></a><a href='#L287'>287</a>
+<a name='L288'></a><a href='#L288'>288</a>
+<a name='L289'></a><a href='#L289'>289</a>
+<a name='L290'></a><a href='#L290'>290</a>
+<a name='L291'></a><a href='#L291'>291</a>
+<a name='L292'></a><a href='#L292'>292</a>
+<a name='L293'></a><a href='#L293'>293</a>
+<a name='L294'></a><a href='#L294'>294</a>
+<a name='L295'></a><a href='#L295'>295</a>
+<a name='L296'></a><a href='#L296'>296</a>
+<a name='L297'></a><a href='#L297'>297</a>
+<a name='L298'></a><a href='#L298'>298</a>
+<a name='L299'></a><a href='#L299'>299</a>
+<a name='L300'></a><a href='#L300'>300</a>
+<a name='L301'></a><a href='#L301'>301</a>
+<a name='L302'></a><a href='#L302'>302</a>
+<a name='L303'></a><a href='#L303'>303</a>
+<a name='L304'></a><a href='#L304'>304</a>
+<a name='L305'></a><a href='#L305'>305</a>
+<a name='L306'></a><a href='#L306'>306</a>
+<a name='L307'></a><a href='#L307'>307</a>
+<a name='L308'></a><a href='#L308'>308</a>
+<a name='L309'></a><a href='#L309'>309</a>
+<a name='L310'></a><a href='#L310'>310</a>
+<a name='L311'></a><a href='#L311'>311</a>
+<a name='L312'></a><a href='#L312'>312</a>
+<a name='L313'></a><a href='#L313'>313</a>
+<a name='L314'></a><a href='#L314'>314</a>
+<a name='L315'></a><a href='#L315'>315</a>
+<a name='L316'></a><a href='#L316'>316</a>
+<a name='L317'></a><a href='#L317'>317</a>
+<a name='L318'></a><a href='#L318'>318</a>
+<a name='L319'></a><a href='#L319'>319</a>
+<a name='L320'></a><a href='#L320'>320</a>
+<a name='L321'></a><a href='#L321'>321</a>
+<a name='L322'></a><a href='#L322'>322</a>
+<a name='L323'></a><a href='#L323'>323</a>
+<a name='L324'></a><a href='#L324'>324</a>
+<a name='L325'></a><a href='#L325'>325</a>
+<a name='L326'></a><a href='#L326'>326</a>
+<a name='L327'></a><a href='#L327'>327</a>
+<a name='L328'></a><a href='#L328'>328</a>
+<a name='L329'></a><a href='#L329'>329</a>
+<a name='L330'></a><a href='#L330'>330</a>
+<a name='L331'></a><a href='#L331'>331</a>
+<a name='L332'></a><a href='#L332'>332</a>
+<a name='L333'></a><a href='#L333'>333</a>
+<a name='L334'></a><a href='#L334'>334</a>
+<a name='L335'></a><a href='#L335'>335</a>
+<a name='L336'></a><a href='#L336'>336</a>
+<a name='L337'></a><a href='#L337'>337</a>
+<a name='L338'></a><a href='#L338'>338</a>
+<a name='L339'></a><a href='#L339'>339</a>
+<a name='L340'></a><a href='#L340'>340</a>
+<a name='L341'></a><a href='#L341'>341</a>
+<a name='L342'></a><a href='#L342'>342</a>
+<a name='L343'></a><a href='#L343'>343</a>
+<a name='L344'></a><a href='#L344'>344</a>
+<a name='L345'></a><a href='#L345'>345</a>
+<a name='L346'></a><a href='#L346'>346</a>
+<a name='L347'></a><a href='#L347'>347</a>
+<a name='L348'></a><a href='#L348'>348</a>
+<a name='L349'></a><a href='#L349'>349</a>
+<a name='L350'></a><a href='#L350'>350</a>
+<a name='L351'></a><a href='#L351'>351</a>
+<a name='L352'></a><a href='#L352'>352</a>
+<a name='L353'></a><a href='#L353'>353</a>
+<a name='L354'></a><a href='#L354'>354</a>
+<a name='L355'></a><a href='#L355'>355</a>
+<a name='L356'></a><a href='#L356'>356</a>
+<a name='L357'></a><a href='#L357'>357</a>
+<a name='L358'></a><a href='#L358'>358</a>
+<a name='L359'></a><a href='#L359'>359</a>
+<a name='L360'></a><a href='#L360'>360</a>
+<a name='L361'></a><a href='#L361'>361</a>
+<a name='L362'></a><a href='#L362'>362</a>
+<a name='L363'></a><a href='#L363'>363</a>
+<a name='L364'></a><a href='#L364'>364</a>
+<a name='L365'></a><a href='#L365'>365</a>
+<a name='L366'></a><a href='#L366'>366</a>
+<a name='L367'></a><a href='#L367'>367</a>
+<a name='L368'></a><a href='#L368'>368</a>
+<a name='L369'></a><a href='#L369'>369</a>
+<a name='L370'></a><a href='#L370'>370</a>
+<a name='L371'></a><a href='#L371'>371</a>
+<a name='L372'></a><a href='#L372'>372</a>
+<a name='L373'></a><a href='#L373'>373</a>
+<a name='L374'></a><a href='#L374'>374</a>
+<a name='L375'></a><a href='#L375'>375</a>
+<a name='L376'></a><a href='#L376'>376</a>
+<a name='L377'></a><a href='#L377'>377</a>
+<a name='L378'></a><a href='#L378'>378</a>
+<a name='L379'></a><a href='#L379'>379</a>
+<a name='L380'></a><a href='#L380'>380</a>
+<a name='L381'></a><a href='#L381'>381</a>
+<a name='L382'></a><a href='#L382'>382</a>
+<a name='L383'></a><a href='#L383'>383</a>
+<a name='L384'></a><a href='#L384'>384</a>
+<a name='L385'></a><a href='#L385'>385</a>
+<a name='L386'></a><a href='#L386'>386</a>
+<a name='L387'></a><a href='#L387'>387</a>
+<a name='L388'></a><a href='#L388'>388</a>
+<a name='L389'></a><a href='#L389'>389</a>
+<a name='L390'></a><a href='#L390'>390</a>
+<a name='L391'></a><a href='#L391'>391</a>
+<a name='L392'></a><a href='#L392'>392</a>
+<a name='L393'></a><a href='#L393'>393</a>
+<a name='L394'></a><a href='#L394'>394</a>
+<a name='L395'></a><a href='#L395'>395</a>
+<a name='L396'></a><a href='#L396'>396</a>
+<a name='L397'></a><a href='#L397'>397</a>
+<a name='L398'></a><a href='#L398'>398</a>
+<a name='L399'></a><a href='#L399'>399</a>
+<a name='L400'></a><a href='#L400'>400</a>
+<a name='L401'></a><a href='#L401'>401</a>
+<a name='L402'></a><a href='#L402'>402</a>
+<a name='L403'></a><a href='#L403'>403</a>
+<a name='L404'></a><a href='#L404'>404</a>
+<a name='L405'></a><a href='#L405'>405</a>
+<a name='L406'></a><a href='#L406'>406</a>
+<a name='L407'></a><a href='#L407'>407</a>
+<a name='L408'></a><a href='#L408'>408</a>
+<a name='L409'></a><a href='#L409'>409</a>
+<a name='L410'></a><a href='#L410'>410</a>
+<a name='L411'></a><a href='#L411'>411</a>
+<a name='L412'></a><a href='#L412'>412</a>
+<a name='L413'></a><a href='#L413'>413</a>
+<a name='L414'></a><a href='#L414'>414</a>
+<a name='L415'></a><a href='#L415'>415</a>
+<a name='L416'></a><a href='#L416'>416</a>
+<a name='L417'></a><a href='#L417'>417</a>
+<a name='L418'></a><a href='#L418'>418</a>
+<a name='L419'></a><a href='#L419'>419</a>
+<a name='L420'></a><a href='#L420'>420</a>
+<a name='L421'></a><a href='#L421'>421</a>
+<a name='L422'></a><a href='#L422'>422</a>
+<a name='L423'></a><a href='#L423'>423</a>
+<a name='L424'></a><a href='#L424'>424</a>
+<a name='L425'></a><a href='#L425'>425</a>
+<a name='L426'></a><a href='#L426'>426</a>
+<a name='L427'></a><a href='#L427'>427</a>
+<a name='L428'></a><a href='#L428'>428</a>
+<a name='L429'></a><a href='#L429'>429</a>
+<a name='L430'></a><a href='#L430'>430</a>
+<a name='L431'></a><a href='#L431'>431</a>
+<a name='L432'></a><a href='#L432'>432</a>
+<a name='L433'></a><a href='#L433'>433</a>
+<a name='L434'></a><a href='#L434'>434</a>
+<a name='L435'></a><a href='#L435'>435</a>
+<a name='L436'></a><a href='#L436'>436</a>
+<a name='L437'></a><a href='#L437'>437</a>
+<a name='L438'></a><a href='#L438'>438</a>
+<a name='L439'></a><a href='#L439'>439</a>
+<a name='L440'></a><a href='#L440'>440</a>
+<a name='L441'></a><a href='#L441'>441</a>
+<a name='L442'></a><a href='#L442'>442</a>
+<a name='L443'></a><a href='#L443'>443</a>
+<a name='L444'></a><a href='#L444'>444</a>
+<a name='L445'></a><a href='#L445'>445</a>
+<a name='L446'></a><a href='#L446'>446</a>
+<a name='L447'></a><a href='#L447'>447</a>
+<a name='L448'></a><a href='#L448'>448</a>
+<a name='L449'></a><a href='#L449'>449</a>
+<a name='L450'></a><a href='#L450'>450</a>
+<a name='L451'></a><a href='#L451'>451</a>
+<a name='L452'></a><a href='#L452'>452</a>
+<a name='L453'></a><a href='#L453'>453</a>
+<a name='L454'></a><a href='#L454'>454</a>
+<a name='L455'></a><a href='#L455'>455</a>
+<a name='L456'></a><a href='#L456'>456</a>
+<a name='L457'></a><a href='#L457'>457</a>
+<a name='L458'></a><a href='#L458'>458</a>
+<a name='L459'></a><a href='#L459'>459</a>
+<a name='L460'></a><a href='#L460'>460</a>
+<a name='L461'></a><a href='#L461'>461</a>
+<a name='L462'></a><a href='#L462'>462</a>
+<a name='L463'></a><a href='#L463'>463</a>
+<a name='L464'></a><a href='#L464'>464</a>
+<a name='L465'></a><a href='#L465'>465</a>
+<a name='L466'></a><a href='#L466'>466</a>
+<a name='L467'></a><a href='#L467'>467</a>
+<a name='L468'></a><a href='#L468'>468</a>
+<a name='L469'></a><a href='#L469'>469</a>
+<a name='L470'></a><a href='#L470'>470</a>
+<a name='L471'></a><a href='#L471'>471</a>
+<a name='L472'></a><a href='#L472'>472</a>
+<a name='L473'></a><a href='#L473'>473</a>
+<a name='L474'></a><a href='#L474'>474</a>
+<a name='L475'></a><a href='#L475'>475</a>
+<a name='L476'></a><a href='#L476'>476</a>
+<a name='L477'></a><a href='#L477'>477</a>
+<a name='L478'></a><a href='#L478'>478</a>
+<a name='L479'></a><a href='#L479'>479</a>
+<a name='L480'></a><a href='#L480'>480</a>
+<a name='L481'></a><a href='#L481'>481</a>
+<a name='L482'></a><a href='#L482'>482</a>
+<a name='L483'></a><a href='#L483'>483</a>
+<a name='L484'></a><a href='#L484'>484</a>
+<a name='L485'></a><a href='#L485'>485</a>
+<a name='L486'></a><a href='#L486'>486</a>
+<a name='L487'></a><a href='#L487'>487</a>
+<a name='L488'></a><a href='#L488'>488</a>
+<a name='L489'></a><a href='#L489'>489</a>
+<a name='L490'></a><a href='#L490'>490</a>
+<a name='L491'></a><a href='#L491'>491</a>
+<a name='L492'></a><a href='#L492'>492</a>
+<a name='L493'></a><a href='#L493'>493</a>
+<a name='L494'></a><a href='#L494'>494</a>
+<a name='L495'></a><a href='#L495'>495</a>
+<a name='L496'></a><a href='#L496'>496</a>
+<a name='L497'></a><a href='#L497'>497</a>
+<a name='L498'></a><a href='#L498'>498</a>
+<a name='L499'></a><a href='#L499'>499</a>
+<a name='L500'></a><a href='#L500'>500</a>
+<a name='L501'></a><a href='#L501'>501</a>
+<a name='L502'></a><a href='#L502'>502</a>
+<a name='L503'></a><a href='#L503'>503</a>
+<a name='L504'></a><a href='#L504'>504</a>
+<a name='L505'></a><a href='#L505'>505</a>
+<a name='L506'></a><a href='#L506'>506</a>
+<a name='L507'></a><a href='#L507'>507</a>
+<a name='L508'></a><a href='#L508'>508</a>
+<a name='L509'></a><a href='#L509'>509</a>
+<a name='L510'></a><a href='#L510'>510</a>
+<a name='L511'></a><a href='#L511'>511</a>
+<a name='L512'></a><a href='#L512'>512</a>
+<a name='L513'></a><a href='#L513'>513</a>
+<a name='L514'></a><a href='#L514'>514</a>
+<a name='L515'></a><a href='#L515'>515</a>
+<a name='L516'></a><a href='#L516'>516</a>
+<a name='L517'></a><a href='#L517'>517</a>
+<a name='L518'></a><a href='#L518'>518</a>
+<a name='L519'></a><a href='#L519'>519</a>
+<a name='L520'></a><a href='#L520'>520</a>
+<a name='L521'></a><a href='#L521'>521</a>
+<a name='L522'></a><a href='#L522'>522</a>
+<a name='L523'></a><a href='#L523'>523</a>
+<a name='L524'></a><a href='#L524'>524</a>
+<a name='L525'></a><a href='#L525'>525</a>
+<a name='L526'></a><a href='#L526'>526</a>
+<a name='L527'></a><a href='#L527'>527</a>
+<a name='L528'></a><a href='#L528'>528</a>
+<a name='L529'></a><a href='#L529'>529</a>
+<a name='L530'></a><a href='#L530'>530</a>
+<a name='L531'></a><a href='#L531'>531</a>
+<a name='L532'></a><a href='#L532'>532</a>
+<a name='L533'></a><a href='#L533'>533</a>
+<a name='L534'></a><a href='#L534'>534</a>
+<a name='L535'></a><a href='#L535'>535</a>
+<a name='L536'></a><a href='#L536'>536</a>
+<a name='L537'></a><a href='#L537'>537</a>
+<a name='L538'></a><a href='#L538'>538</a>
+<a name='L539'></a><a href='#L539'>539</a>
+<a name='L540'></a><a href='#L540'>540</a>
+<a name='L541'></a><a href='#L541'>541</a>
+<a name='L542'></a><a href='#L542'>542</a>
+<a name='L543'></a><a href='#L543'>543</a>
+<a name='L544'></a><a href='#L544'>544</a>
+<a name='L545'></a><a href='#L545'>545</a>
+<a name='L546'></a><a href='#L546'>546</a>
+<a name='L547'></a><a href='#L547'>547</a>
+<a name='L548'></a><a href='#L548'>548</a>
+<a name='L549'></a><a href='#L549'>549</a>
+<a name='L550'></a><a href='#L550'>550</a>
+<a name='L551'></a><a href='#L551'>551</a>
+<a name='L552'></a><a href='#L552'>552</a>
+<a name='L553'></a><a href='#L553'>553</a>
+<a name='L554'></a><a href='#L554'>554</a>
+<a name='L555'></a><a href='#L555'>555</a>
+<a name='L556'></a><a href='#L556'>556</a>
+<a name='L557'></a><a href='#L557'>557</a>
+<a name='L558'></a><a href='#L558'>558</a>
+<a name='L559'></a><a href='#L559'>559</a>
+<a name='L560'></a><a href='#L560'>560</a>
+<a name='L561'></a><a href='#L561'>561</a>
+<a name='L562'></a><a href='#L562'>562</a>
+<a name='L563'></a><a href='#L563'>563</a>
+<a name='L564'></a><a href='#L564'>564</a>
+<a name='L565'></a><a href='#L565'>565</a>
+<a name='L566'></a><a href='#L566'>566</a>
+<a name='L567'></a><a href='#L567'>567</a>
+<a name='L568'></a><a href='#L568'>568</a>
+<a name='L569'></a><a href='#L569'>569</a>
+<a name='L570'></a><a href='#L570'>570</a>
+<a name='L571'></a><a href='#L571'>571</a>
+<a name='L572'></a><a href='#L572'>572</a>
+<a name='L573'></a><a href='#L573'>573</a>
+<a name='L574'></a><a href='#L574'>574</a>
+<a name='L575'></a><a href='#L575'>575</a>
+<a name='L576'></a><a href='#L576'>576</a>
+<a name='L577'></a><a href='#L577'>577</a>
+<a name='L578'></a><a href='#L578'>578</a>
+<a name='L579'></a><a href='#L579'>579</a>
+<a name='L580'></a><a href='#L580'>580</a>
+<a name='L581'></a><a href='#L581'>581</a>
+<a name='L582'></a><a href='#L582'>582</a>
+<a name='L583'></a><a href='#L583'>583</a>
+<a name='L584'></a><a href='#L584'>584</a>
+<a name='L585'></a><a href='#L585'>585</a>
+<a name='L586'></a><a href='#L586'>586</a>
+<a name='L587'></a><a href='#L587'>587</a>
+<a name='L588'></a><a href='#L588'>588</a>
+<a name='L589'></a><a href='#L589'>589</a>
+<a name='L590'></a><a href='#L590'>590</a>
+<a name='L591'></a><a href='#L591'>591</a>
+<a name='L592'></a><a href='#L592'>592</a>
+<a name='L593'></a><a href='#L593'>593</a>
+<a name='L594'></a><a href='#L594'>594</a>
+<a name='L595'></a><a href='#L595'>595</a>
+<a name='L596'></a><a href='#L596'>596</a>
+<a name='L597'></a><a href='#L597'>597</a>
+<a name='L598'></a><a href='#L598'>598</a>
+<a name='L599'></a><a href='#L599'>599</a>
+<a name='L600'></a><a href='#L600'>600</a>
+<a name='L601'></a><a href='#L601'>601</a>
+<a name='L602'></a><a href='#L602'>602</a>
+<a name='L603'></a><a href='#L603'>603</a>
+<a name='L604'></a><a href='#L604'>604</a>
+<a name='L605'></a><a href='#L605'>605</a>
+<a name='L606'></a><a href='#L606'>606</a>
+<a name='L607'></a><a href='#L607'>607</a>
+<a name='L608'></a><a href='#L608'>608</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2249x</span>
+<span class="cline-any cline-yes">3705x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">24776x</span>
+<span class="cline-any cline-yes">24776x</span>
+<span class="cline-any cline-yes">2127x</span>
+<span class="cline-any cline-yes">2127x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">23258x</span>
+<span class="cline-any cline-yes">2127x</span>
+<span class="cline-any cline-yes">2127x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">21740x</span>
+<span class="cline-any cline-yes">2881x</span>
+<span class="cline-any cline-yes">2881x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19716x</span>
+<span class="cline-any cline-yes">2881x</span>
+<span class="cline-any cline-yes">2881x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">17692x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">33107x</span>
+<span class="cline-any cline-yes">31015x</span>
+<span class="cline-any cline-yes">3084x</span>
+<span class="cline-any cline-yes">1647x</span>
+<span class="cline-any cline-yes">1811x</span>
+<span class="cline-any cline-yes">1884x</span>
+<span class="cline-any cline-yes">4867x</span>
+<span class="cline-any cline-yes">6480x</span>
+<span class="cline-any cline-yes">1151x</span>
+<span class="cline-any cline-yes">884x</span>
+<span class="cline-any cline-yes">1203x</span>
+<span class="cline-any cline-yes">1091x</span>
+<span class="cline-any cline-yes">1528x</span>
+<span class="cline-any cline-yes">1051x</span>
+<span class="cline-any cline-yes">1701x</span>
+<span class="cline-any cline-yes">861x</span>
+<span class="cline-any cline-yes">1413x</span>
+<span class="cline-any cline-yes">359x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">449x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2171x</span>
+<span class="cline-any cline-yes">99x</span>
+<span class="cline-any cline-yes">185x</span>
+<span class="cline-any cline-yes">99x</span>
+<span class="cline-any cline-yes">123x</span>
+<span class="cline-any cline-yes">111x</span>
+<span class="cline-any cline-yes">86x</span>
+<span class="cline-any cline-yes">55x</span>
+<span class="cline-any cline-yes">307x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">449x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">81x</span>
+<span class="cline-any cline-yes">55x</span>
+<span class="cline-any cline-yes">101x</span>
+<span class="cline-any cline-yes">87x</span>
+<span class="cline-any cline-yes">123x</span>
+<span class="cline-any cline-yes">67x</span>
+<span class="cline-any cline-yes">111x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1974x</span>
+<span class="cline-any cline-yes">1974x</span>
+<span class="cline-any cline-yes">1974x</span>
+<span class="cline-any cline-yes">1786x</span>
+<span class="cline-any cline-yes">1337x</span>
+<span class="cline-any cline-yes">1153x</span>
+<span class="cline-any cline-yes">968x</span>
+<span class="cline-any cline-yes">845x</span>
+<span class="cline-any cline-yes">746x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2097x</span>
+<span class="cline-any cline-yes">2097x</span>
+<span class="cline-any cline-yes">2097x</span>
+<span class="cline-any cline-yes">11819x</span>
+<span class="cline-any cline-yes">905x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2097x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2097x</span>
+<span class="cline-any cline-yes">2097x</span>
+<span class="cline-any cline-yes">2097x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2097x</span>
+<span class="cline-any cline-yes">2097x</span>
+<span class="cline-any cline-yes">2097x</span>
+<span class="cline-any cline-yes">2097x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2097x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">197x</span>
+<span class="cline-any cline-yes">197x</span>
+<span class="cline-any cline-yes">197x</span>
+<span class="cline-any cline-yes">4083x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">197x</span>
+<span class="cline-any cline-yes">2171x</span>
+<span class="cline-any cline-yes">2171x</span>
+<span class="cline-any cline-yes">2171x</span>
+<span class="cline-any cline-yes">26947x</span>
+<span class="cline-any cline-yes">24776x</span>
+<span class="cline-any cline-yes">24776x</span>
+<span class="cline-any cline-yes">24776x</span>
+<span class="cline-any cline-yes">3497x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2171x</span>
+<span class="cline-any cline-yes">1974x</span>
+<span class="cline-any cline-yes">1974x</span>
+<span class="cline-any cline-yes">1974x</span>
+<span class="cline-any cline-yes">1974x</span>
+<span class="cline-any cline-yes">1974x</span>
+<span class="cline-any cline-yes">1974x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">959x</span>
+<span class="cline-any cline-yes">197x</span>
+<span class="cline-any cline-yes">2171x</span>
+<span class="cline-any cline-yes">2171x</span>
+<span class="cline-any cline-yes">197x</span>
+<span class="cline-any cline-yes">197x</span>
+<span class="cline-any cline-yes">2548x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">197x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">185x</span>
+<span class="cline-any cline-yes">123x</span>
+<span class="cline-any cline-yes">123x</span>
+<span class="cline-any cline-yes">123x</span>
+<span class="cline-any cline-yes">123x</span>
+<span class="cline-any cline-yes">123x</span>
+<span class="cline-any cline-yes">123x</span>
+<span class="cline-any cline-yes">123x</span>
+<span class="cline-any cline-yes">123x</span>
+<span class="cline-any cline-yes">123x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">197x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">250x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">352x</span>
+<span class="cline-any cline-yes">352x</span>
+<span class="cline-any cline-yes">4266x</span>
+<span class="cline-any cline-yes">4266x</span>
+<span class="cline-any cline-yes">311x</span>
+<span class="cline-any cline-yes">311x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">411x</span>
+<span class="cline-any cline-yes">411x</span>
+<span class="cline-any cline-yes">411x</span>
+<span class="cline-any cline-yes">8632x</span>
+<span class="cline-any cline-yes">249x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">996x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3853x</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">249x</span>
+<span class="cline-any cline-yes">411x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-yes">58x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">58x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-yes">2940x</span>
+<span class="cline-any cline-yes">2940x</span>
+<span class="cline-any cline-yes">2940x</span>
+<span class="cline-any cline-yes">2940x</span>
+<span class="cline-any cline-yes">2940x</span>
+<span class="cline-any cline-yes">2940x</span>
+<span class="cline-any cline-yes">2940x</span>
+<span class="cline-any cline-yes">2940x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7903x</span>
+<span class="cline-any cline-yes">3934x</span>
+<span class="cline-any cline-yes">3934x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3969x</span>
+<span class="cline-any cline-yes">3969x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7903x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-yes">2112x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2112x</span>
+<span class="cline-any cline-yes">2051x</span>
+<span class="cline-any cline-yes">1411x</span>
+<span class="cline-any cline-yes">2112x</span>
+<span class="cline-any cline-yes">778x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2112x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">91x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">411x</span>
+<span class="cline-any cline-yes">411x</span>
+<span class="cline-any cline-yes">411x</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-yes">869x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">411x</span>
+<span class="cline-any cline-yes">411x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">411x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">57x</span>
+<span class="cline-any cline-yes">57x</span>
+<span class="cline-any cline-yes">57x</span>
+<span class="cline-any cline-yes">57x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">57x</span>
+<span class="cline-any cline-yes">57x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">57x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">57x</span>
+<span class="cline-any cline-yes">57x</span>
+<span class="cline-any cline-yes">135x</span>
+<span class="cline-any cline-yes">94x</span>
+<span class="cline-any cline-yes">114x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">57x</span>
+<span class="cline-any cline-yes">57x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">21x</span>
+<span class="cline-any cline-yes">21x</span>
+<span class="cline-any cline-yes">21x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">84x</span>
+<span class="cline-any cline-yes">84x</span>
+<span class="cline-any cline-yes">84x</span>
+<span class="cline-any cline-yes">84x</span>
+<span class="cline-any cline-yes">84x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">21x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">21x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">17x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">17x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">21x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">923x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">37x</span>
+<span class="cline-any cline-yes">37x</span>
+<span class="cline-any cline-yes">397x</span>
+<span class="cline-any cline-yes">397x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">37x</span>
+<span class="cline-any cline-yes">411x</span>
+<span class="cline-any cline-yes">227x</span>
+<span class="cline-any cline-yes">227x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">37x</span>
+<span class="cline-any cline-yes">37x</span>
+<span class="cline-any cline-yes">4974x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">411x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">37x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { PX_PER_FT } from "@/lib/constants";
+import { getCatalogItem } from "@/lib/catalog/objectCatalog";
+import { newId } from "@/lib/id";
+import type { FurniturePiece, Opening, Room } from "@/lib/types";
+&nbsp;
+/**
+ * Turns a bare set of rooms into a lived-in starter plan: doors on the walls rooms share, windows on exterior walls,
+ * and furniture placed against walls clear of door swings. Everything here works in feet; callers convert to pixels.
+ */
+&nbsp;
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+&nbsp;
+export interface FtRoom extends Box {
+  id: string;
+  type: Room["type"];
+  name: string;
+}
+&nbsp;
+export interface FtDoor {
+  /** The room the door belongs to (it swings into this room). */
+  room: string;
+  /** The room on the other side, or null for an exterior door. */
+  other: string | null;
+  cx: number;
+  cy: number;
+  width: number;
+  orient: "h" | "v";
+  kind: "door" | "doorway" | "toilet" | "main" | "sliding";
+  rotation: number;
+  flipY: boolean;
+  /** Box inside `room` that must stay clear for the swing. */
+  clear: Box;
+}
+&nbsp;
+const EPS = 0.05;
+const MIN_SHARED = 2.5;
+&nbsp;
+const inside = (a: Box, b: Box, m = 0) =&gt; a.x &gt;= b.x + m - EPS &amp;&amp; a.y &gt;= b.y + m - EPS &amp;&amp; a.x + a.w &lt;= b.x + b.w - m + EPS &amp;&amp; a.y + a.h &lt;= b.y + b.h - m + EPS;
+const hit = (a: Box, b: Box, pad = 0) =&gt; a.x &lt; b.x + b.w + pad &amp;&amp; a.x + a.w + pad &gt; b.x &amp;&amp; a.y &lt; b.y + b.h + pad &amp;&amp; a.y + a.h + pad &gt; b.y;
+&nbsp;
+interface Shared {
+  orient: "h" | "v";
+  pos: number;
+  lo: number;
+  hi: number;
+  /** Which side of `a` the shared edge is on. */
+  side: "top" | "bottom" | "left" | "right";
+}
+&nbsp;
+export function sharedEdge(a: Box, b: Box): Shared | null {
+  const overlap = (a1: number, a2: number, b1: number, b2: number) =&gt; [Math.max(a1, b1), Math.min(a2, b2)] as const;
+  if (Math.abs(a.x + a.w - b.x) &lt; EPS) {
+    const [lo, hi] = overlap(a.y, a.y + a.h, b.y, b.y + b.h);
+    if (hi - lo &gt;= MIN_SHARED) return { orient: "v", pos: b.x, lo, hi, side: "right" };
+  }
+  if (Math.abs(b.x + b.w - a.x) &lt; EPS) {
+    const [lo, hi] = overlap(a.y, a.y + a.h, b.y, b.y + b.h);
+    if (hi - lo &gt;= MIN_SHARED) return { orient: "v", pos: a.x, lo, hi, side: "left" };
+  }
+  if (Math.abs(a.y + a.h - b.y) &lt; EPS) {
+    const [lo, hi] = overlap(a.x, a.x + a.w, b.x, b.x + b.w);
+    if (hi - lo &gt;= MIN_SHARED) return { orient: "h", pos: b.y, lo, hi, side: "bottom" };
+  }
+  if (Math.abs(b.y + b.h - a.y) &lt; EPS) {
+    const [lo, hi] = overlap(a.x, a.x + a.w, b.x, b.x + b.w);
+    if (hi - lo &gt;= MIN_SHARED) return { orient: "h", pos: a.y, lo, hi, side: "top" };
+  }
+  return null;
+}
+&nbsp;
+// ---------------------------------------------------------------- doors
+&nbsp;
+type Role =
+  | "circ" | "living" | "foyer" | "dining" | "kitchen" | "bed" | "bath" | "dress" | "study" | "balcony"
+  | "terrace" | "stair" | "parking" | "utility" | "store" | "pooja" | "other";
+&nbsp;
+export function roleOf(r: Pick&lt;FtRoom, "type" | "name"&gt;): Role {
+  if (/passage|landing|lobby|corridor/i.test(r.name)) return "circ";
+  switch (r.type) {
+    case "living": return "living";
+    case "foyer": return "foyer";
+    case "dining": return "dining";
+    case "kitchen": return "kitchen";
+    case "bedroom": case "master-bedroom": return "bed";
+    case "bathroom": case "toilet": return "bath";
+    case "dress": return "dress";
+    case "study": return "study";
+    case "balcony": return "balcony";
+    case "terrace": return "terrace";
+    case "staircase": return "stair";
+    case "parking": return "parking";
+    case "utility": return "utility";
+    case "store": return "store";
+    case "pooja": return "pooja";
+    default: return "other";
+  }
+}
+&nbsp;
+const isAttachedBath = (r: FtRoom) =&gt; /attached|master bath|ensuite|^bath \d/i.test(r.name);
+&nbsp;
+/** Lower is better; a missing role means "never connect these two". */
+function preference(room: FtRoom): Partial&lt;Record&lt;Role, number&gt;&gt; {
+  switch (roleOf(room)) {
+    case "foyer": return { living: 0, circ: 1, other: 2 };
+    case "living": return { foyer: 0, circ: 1, dining: 2, parking: 8 };
+    case "dining": return { living: 0, circ: 1, foyer: 3 };
+    case "kitchen": return { dining: 0, living: 1, circ: 2 };
+    case "utility": return { kitchen: 0, dining: 1, circ: 2, store: 3 };
+    case "pooja": return { living: 0, dining: 1, foyer: 2, circ: 3 };
+    case "store": return { kitchen: 1, dining: 0, circ: 1, utility: 2, living: 3 };
+    case "bed": return { circ: 0, living: 1, dining: 2, foyer: 3, stair: 4 };
+    case "bath":
+      return isAttachedBath(room)
+        ? { bed: 0, dress: 1, circ: 2, living: 3, other: 4, study: 5 }
+        : { circ: 0, living: 1, dining: 2, foyer: 3, stair: 4, bed: 6, other: 5, study: 5 };
+    case "dress": return { bed: 0, bath: 1 };
+    case "study": return { circ: 0, living: 1, dining: 2, foyer: 3, bed: 5, stair: 6 };
+    case "balcony": return { living: 0, bed: 1, dining: 2, study: 3, circ: 4, other: 5 };
+    case "terrace": return { stair: 0, circ: 1, living: 2, bed: 3, other: 4 };
+    case "stair": return { circ: 0, living: 1, foyer: 2, dining: 3 };
+    case "parking": return { foyer: 0, living: 1 };
+    case "circ": return { dining: 0, living: 1, stair: 2, foyer: 3 };
+    default: return { circ: 0, living: 1, stair: 2, foyer: 3, dining: 4 };
+  }
+}
+&nbsp;
+function doorKind(room: FtRoom, other: FtRoom): FtDoor["kind"] {
+  const a = roleOf(room);
+  const b = roleOf(other);
+  if (a === "balcony" || a === "terrace") return "sliding";
+  if (a === "bath") return "toilet";
+  if (a === "parking" || a === "stair") return "doorway";
+  if ((a === "dining" &amp;&amp; b === "living") || (a === "living" &amp;&amp; b === "dining") || a === "pooja") return "doorway";
+  if (a === "kitchen" &amp;&amp; (b === "dining" || b === "living")) return "doorway";
+  if (a === "circ") return "doorway";
+  return "door";
+}
+&nbsp;
+const WIDTH: Record&lt;FtDoor["kind"], number&gt; = { door: 3, doorway: 4, toilet: 2.5, main: 4, sliding: 5 };
+&nbsp;
+/** Where a door of `width` goes on a shared edge: centred, nudged clear of doors already there. */
+function slot(shared: Shared, width: number, taken: Array&lt;{ orient: string; pos: number; c: number; w: number }&gt;): number {
+  const w = Math.min(width, shared.hi - shared.lo - 1);
+  let c = (shared.lo + shared.hi) / 2;
+  for (const t of taken) {
+    if (t.orient !== shared.orient || Math.abs(t.pos - shared.pos) &gt; EPS) continue;
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (Math.abs(t.c - c) &lt; (t.w + w) / 2 + 0.3) <span class="cstat-no" title="statement not covered" >c = t.c + (t.w + w) / 2 + 0.3 &lt;= shared.hi - w / 2 ? t.c + (t.w + w) / 2 + 0.3 : t.c - (t.w + w) / 2 - 0.3;</span>
+  }
+  return Math.max(shared.lo + w / 2, Math.min(shared.hi - w / 2, c));
+}
+&nbsp;
+function makeDoor(room: FtRoom, other: FtRoom | null, shared: Shared, kind: FtDoor["kind"], c: number, width: number): FtDoor {
+  const h = shared.orient === "h";
+  const cx = h ? c : shared.pos;
+  const cy = h ? shared.pos : c;
+  // the swing arc points one way in local space; pick the rotation/flip that puts it inside `room`
+  const rotation = h ? 0 : 90;
+  const flipY = shared.side === "top" || shared.side === "left" ? (h ? true : false) : h ? false : true;
+  const depth = { door: 3, toilet: 2.2, sliding: 1.5, doorway: 0.6, main: 3.5 }[kind];
+  const clear: Box = h
+    ? { x: c - width / 2, y: shared.side === "bottom" ? shared.pos - depth : shared.pos, w: width, h: depth }
+    : { x: shared.side === "right" ? shared.pos - depth : shared.pos, y: c - width / 2, w: depth, h: width };
+  return { room: room.id, other: other?.id ?? null, cx, cy, width, orient: shared.orient, kind, rotation, flipY, clear };
+}
+&nbsp;
+export function planDoors(rooms: FtRoom[]): FtDoor[] {
+  const doors: FtDoor[] = [];
+  const taken: Array&lt;{ orient: string; pos: number; c: number; w: number }&gt; = [];
+  const paired = new Set&lt;string&gt;();
+  const pairKey = (a: string, b: string) =&gt; (a &lt; b ? `${a}|${b}` : `${b}|${a}`);
+&nbsp;
+  for (const room of rooms) {
+    const prefs = preference(room);
+    let best: { other: FtRoom; shared: Shared; rank: number } | null = null;
+    for (const other of rooms) {
+      if (other.id === room.id) continue;
+      const rank = prefs[roleOf(other)];
+      const shared = sharedEdge(room, other);
+      if (rank === undefined || !shared) continue;
+      if (!best || rank &lt; best.rank || (rank === best.rank &amp;&amp; shared.hi - shared.lo &gt; best.shared.hi - best.shared.lo)) best = { other, shared, rank };
+    }
+    if (!best || paired.has(pairKey(room.id, best.other.id))) continue;
+    paired.add(pairKey(room.id, best.other.id));
+    const kind = doorKind(room, best.other);
+    const width = Math.min(WIDTH[kind], best.shared.hi - best.shared.lo - 1);
+    const c = slot(best.shared, width, taken);
+    taken.push({ orient: best.shared.orient, pos: best.shared.pos, c, w: width });
+    doors.push(makeDoor(room, best.other, best.shared, kind, c, width));
+  }
+&nbsp;
+  // main entrance: on an outside wall of the foyer, else of the living room
+  const entrance = rooms.find((r) =&gt; r.type === "foyer") ?? rooms.find((r) =&gt; r.type === "living") ?? rooms[0];
+  <span class="missing-if-branch" title="else path not taken" >E</span>if (entrance) {
+    const minY = Math.min(...rooms.map((r) =&gt; r.y));
+    const minX = Math.min(...rooms.map((r) =&gt; r.x));
+    const onTop = Math.abs(entrance.y - minY) &lt; EPS;
+    const onLeft = Math.abs(entrance.x - minX) &lt; EPS;
+    const porchDoor = doors.find((d) =&gt; (d.room === entrance.id || d.other === entrance.id) &amp;&amp; [d.room, d.other].some((id) =&gt; rooms.find((r) =&gt; r.id === id)?.type === "parking"));
+    // with no foyer and a porch in front, the porch opening is the front door (side walls may be shared with neighbours)
+    if (porchDoor &amp;&amp; (entrance.type !== "foyer" || (!onTop &amp;&amp; <span class="branch-3 cbranch-no" title="branch not covered" >!onLeft))) {</span>
+      porchDoor.kind = "main";
+    } else if (onTop || onLeft) {
+      const h = onTop;
+      const pos = h ? entrance.y : entrance.x;
+      const lo = h ? entrance.x : entrance.y;
+      const hi = h ? entrance.x + entrance.w : entrance.y + entrance.h;
+      const shared: Shared = { orient: h ? "h" : "v", pos, lo, hi, side: h ? "top" : "left" };
+      const width = Math.min(WIDTH.main, hi - lo - 1);
+      const c = slot(shared, width, taken);
+      taken.push({ orient: shared.orient, pos, c, w: width });
+      doors.push(makeDoor(entrance, null, shared, "main", c, width));
+    }
+  }
+  return doors;
+}
+&nbsp;
+/** Rooms reachable from the entrance by walking through doors. Used to prove a plan has no sealed-off room. */
+export function reachableRooms(rooms: FtRoom[], doors: FtDoor[], startIds?: string[]): Set&lt;string&gt; {
+  const start = startIds ?? [...doors.filter((d) =&gt; d.other === null).map((d) =&gt; d.room), ...rooms.filter((r) =&gt; r.type === "parking").map((r) =&gt; r.id)];
+  const seen = new Set&lt;string&gt;(start);
+  const queue = [...start];
+  while (queue.length) {
+    const id = queue.pop()!;
+    for (const d of doors) {
+      const next = d.room === id ? d.other : d.other === id ? d.room : null;
+      if (next &amp;&amp; !seen.has(next)) {
+        seen.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  return seen;
+}
+&nbsp;
+// ---------------------------------------------------------------- windows
+&nbsp;
+export interface FtWindow {
+  room: string;
+  cx: number;
+  cy: number;
+  width: number;
+  rotation: number;
+  catalogId: string;
+}
+&nbsp;
+function windowsFor(room: FtRoom, rooms: FtRoom[], doors: FtDoor[]): FtWindow[] {
+  const role = roleOf(room);
+  const small = role === "bath" || role === "utility";
+  if (!["living", "bed", "kitchen", "dining", "study", "bath", "utility"].includes(role)) return [];
+  const probe = (x: number, y: number) =&gt; !rooms.some((r) =&gt; r.id !== room.id &amp;&amp; x &gt; r.x &amp;&amp; x &lt; r.x + r.w &amp;&amp; y &gt; r.y &amp;&amp; y &lt; r.y + r.h);
+  const sides = [
+    { len: room.w, cx: room.x + room.w / 2, cy: room.y, test: [room.x + room.w / 2, room.y - 1.2], rot: 0 },
+    { len: room.w, cx: room.x + room.w / 2, cy: room.y + room.h, test: [room.x + room.w / 2, room.y + room.h + 1.2], rot: 0 },
+    { len: room.h, cx: room.x, cy: room.y + room.h / 2, test: [room.x - 1.2, room.y + room.h / 2], rot: 90 },
+    { len: room.h, cx: room.x + room.w, cy: room.y + room.h / 2, test: [room.x + room.w + 1.2, room.y + room.h / 2], rot: 90 },
+  ]
+    .filter((s) =&gt; probe(s.test[0], s.test[1]) &amp;&amp; s.len &gt;= (small ? 3 : 5))
+    // keep clear of the main door
+    .filter((s) =&gt; !doors.some((d) =&gt; d.other === null &amp;&amp; d.room === room.id &amp;&amp; Math.hypot(d.cx - s.cx, d.cy - s.cy) &lt; 1))
+    .sort((a, b) =&gt; b.len - a.len);
+  const count = role === "living" || role === "bed" ? (room.w * room.h &gt;= 150 &amp;&amp; sides.length &gt; 1 ? 2 : 1) : 1;
+  return sides.slice(0, count).map((s) =&gt; ({
+    room: room.id,
+    cx: s.cx,
+    cy: s.cy,
+    rotation: s.rot,
+    width: small ? 2 : role === "living" ? Math.min(5, s.len - 2) : Math.min(4, s.len - 2),
+    catalogId: small ? "win-bath" : role === "living" ? "win-french" : "win-standard",
+  }));
+}
+&nbsp;
+// ---------------------------------------------------------------- furniture
+&nbsp;
+type Wall = "top" | "right" | "bottom" | "left";
+type Align = "start" | "center" | "end";
+const ROT: Record&lt;Wall, number&gt; = { top: 0, right: 90, bottom: 180, left: 270 };
+const OPPOSITE: Record&lt;Wall, Wall&gt; = { top: "bottom", bottom: "top", left: "right", right: "left" };
+&nbsp;
+interface Spec {
+  id: string;
+  name?: string;
+  w?: number;
+  h?: number;
+  walls?: Wall[];
+  aligns?: Align[];
+  /** Stretch the long side to fit the wall, up to this length. */
+  stretch?: number;
+  /** Free space needed on every side (islands). */
+  clear?: number;
+  free?: boolean;
+  fill?: string;
+}
+&nbsp;
+interface Placed {
+  piece: FurniturePiece;
+  rect: Box;
+  wall?: Wall;
+}
+&nbsp;
+function size(spec: Spec): { w: number; h: number } {
+  const item = getCatalogItem(spec.id);
+  return { w: spec.w ?? item?.widthFt ?? <span class="branch-2 cbranch-no" title="branch not covered" >2, h</span>: spec.h ?? item?.heightFt ?? <span class="branch-2 cbranch-no" title="branch not covered" >2 }</span>;
+}
+&nbsp;
+const WALL_GAP = 0.1;
+&nbsp;
+function place(room: FtRoom, spec: Spec, placed: Placed[], clearZones: Box[]): Placed | null {
+  const item = getCatalogItem(spec.id);
+  const { w, h } = size(spec);
+  const walls = spec.walls ?? <span class="branch-1 cbranch-no" title="branch not covered" >["top", "bottom", "left", "right"];</span>
+  const aligns = spec.aligns ?? ["center", "start", "end"];
+  const pad = spec.clear ?? 0.15;
+  const candidates: Array&lt;{ rect: Box; rot: number; wall?: Wall; w: number; h: number }&gt; = [];
+&nbsp;
+  if (spec.free) {
+    candidates.push({ rect: { x: room.x + (room.w - w) / 2, y: room.y + (room.h - h) / 2, w, h }, rot: 0, w, h });
+    // lengthwise the other way, for narrow rooms
+    candidates.push({ rect: { x: room.x + (room.w - h) / 2, y: room.y + (room.h - w) / 2, w: h, h: w }, rot: 90, w, h });
+  }
+  for (const wall of walls) {
+    const alongLen = wall === "top" || wall === "bottom" ? room.w : room.h;
+    let pw = w;
+    if (spec.stretch) pw = Math.max(w, Math.min(spec.stretch, alongLen - 0.6));
+    if (spec.stretch &amp;&amp; pw &gt; alongLen - 0.2) pw = alongLen - 0.6;
+    const horizontal = wall === "top" || wall === "bottom";
+    const rw = horizontal ? pw : h;
+    const rh = horizontal ? h : pw;
+    for (const align of aligns) {
+      let x: number;
+      let y: number;
+      if (horizontal) {
+        x = align === "start" ? room.x + WALL_GAP : align === "end" ? room.x + room.w - rw - WALL_GAP : room.x + (room.w - rw) / 2;
+        y = wall === "top" ? room.y + WALL_GAP : room.y + room.h - rh - WALL_GAP;
+      } else {
+        y = align === "start" ? room.y + WALL_GAP : align === "end" ? room.y + room.h - rh - WALL_GAP : room.y + (room.h - rh) / 2;
+        x = wall === "left" ? room.x + WALL_GAP : room.x + room.w - rw - WALL_GAP;
+      }
+      candidates.push({ rect: { x, y, w: rw, h: rh }, rot: ROT[wall], wall, w: pw, h });
+    }
+  }
+  for (const c of candidates) {
+    const grown = { x: c.rect.x - pad, y: c.rect.y - pad, w: c.rect.w + pad * 2, h: c.rect.h + pad * 2 };
+    const ok =
+      inside(spec.clear ? grown : c.rect, room, spec.clear ? 0 : 0) &amp;&amp;
+      !placed.some((p) =&gt; hit(c.rect, p.rect, pad)) &amp;&amp;
+      !clearZones.some((z) =&gt; hit(c.rect, z, -0.15));
+    if (!ok) continue;
+    const piece: FurniturePiece = {
+      id: newId(),
+      catalogId: spec.id,
+      name: spec.name ?? item?.name ?? <span class="branch-2 cbranch-no" title="branch not covered" >spec.id,</span>
+      x: (c.rect.x + c.rect.w / 2 - c.w / 2) * PX_PER_FT,
+      y: (c.rect.y + c.rect.h / 2 - c.h / 2) * PX_PER_FT,
+      width: c.w * PX_PER_FT,
+      height: c.h * PX_PER_FT,
+      rotation: c.rot,
+      fill: spec.fill ?? item?.fill,
+    };
+    return { piece, rect: c.rect, wall: c.wall };
+  }
+  return null;
+}
+&nbsp;
+/** Furniture list for a room, in priority order, as functions so later items can react to earlier ones. */
+function furnish(room: FtRoom, ctx: { top: boolean; clearZones: Box[] }): FurniturePiece[] {
+  const placed: Placed[] = [];
+  const area = room.w * room.h;
+  const add = (spec: Spec) =&gt; {
+    const p = place(room, spec, placed, ctx.clearZones);
+    if (p) placed.push(p);
+    return p;
+  };
+  const role = roleOf(room);
+  const name = room.name;
+&nbsp;
+  switch (role) {
+    case "bed": {
+      const master = room.type === "master-bedroom";
+      const big = master &amp;&amp; room.w &gt;= 13 &amp;&amp; room.h &gt;= 12;
+      const bed = add({ id: big ? "bed-king-bench" : master ? "bed-king" : "bed-queen", walls: ["top", "left", "right", "bottom"], aligns: ["center", "start", "end"] });
+      <span class="missing-if-branch" title="else path not taken" >E</span>if (bed?.wall) {
+        // bedside tables flank the headboard
+        const r = bed.rect;
+        const t = 1.5;
+        const spots: Box[] =
+          bed.wall === "top" ? [{ x: r.x - t - 0.1, y: r.y, w: t, h: t }, { x: r.x + r.w + 0.1, y: r.y, w: t, h: t }]
+          : bed.wall === "bottom" ? <span class="branch-0 cbranch-no" title="branch not covered" >[{ x: r.x - t - 0.1, y: r.y + r.h - t, w: t, h: t }, { x: r.x + r.w + 0.1, y: r.y + r.h - t, w: t, h: t }]</span>
+          : bed.wall === "left" ? [{ x: r.x, y: r.y - t - 0.1, w: t, h: t }, { x: r.x, y: r.y + r.h + 0.1, w: t, h: t }]
+          : <span class="branch-1 cbranch-no" title="branch not covered" >[{ x: r.x + r.w - t, y: r.y - t - 0.1, w: t, h: t }, { x: r.x + r.w - t, y: r.y + r.h + 0.1, w: t, h: t }];</span>
+        const item = getCatalogItem("nightstand");
+        for (const s of spots) {
+          if (!inside(s, room, 0.05) || ctx.clearZones.some((z) =&gt; hit(s, z)) || placed.some((p) =&gt; hit(s, p.rect))) continue;
+          const piece: FurniturePiece = { id: newId(), catalogId: "nightstand", name: "Bedside Table", x: s.x * PX_PER_FT, y: s.y * PX_PER_FT, width: t * PX_PER_FT, height: t * PX_PER_FT, rotation: 0, fill: item?.fill };
+          placed.push({ piece, rect: s });
+        }
+      }
+      if (area &gt;= 110) add({ id: master ? "wardrobe-7" : "wardrobe-6", walls: ["bottom", "left", "right", "top"], aligns: ["start", "end", "center"], stretch: master ? 8 : 6 });
+      break;
+    }
+    case "living": {
+      const lounge = /lounge/i.test(name);
+      const sofa = add({ id: "sofa-3", walls: ["bottom", "top", "left", "right"], aligns: ["center", "start", "end"] });
+      const tvWall = sofa?.wall ? OPPOSITE[sofa.wall] : <span class="branch-1 cbranch-no" title="branch not covered" >"top";</span>
+      add({ id: area &gt;= 180 &amp;&amp; !lounge ? "tv-wall-unit" : "tv-unit", walls: [tvWall, "top", "left", "right"], aligns: ["center", "start", "end"] });
+      add({ id: "coffee-table", free: true, walls: [], clear: 1 });
+      if (area &gt;= 160) add({ id: "armchair", walls: ["left", "right", "top"], aligns: ["start", "end", "center"] });
+      if (area &gt;= 200) add({ id: "large-planter", walls: ["top", "bottom"], aligns: ["start", "end"] });
+      break;
+    }
+    case "dining": {
+      const table =
+        (area &gt;= 90 &amp;&amp; add({ id: "dining-6", free: true, walls: [], clear: 1.8 })) ||
+        (area &gt;= 90 &amp;&amp; <span class="branch-3 cbranch-no" title="branch not covered" >add({ id: "dining-6", free: true, walls: [], clear: 1.1 })) ||</span>
+        add({ id: "dining-4", free: true, walls: [], clear: 1.2 }) ||
+<span class="branch-5 cbranch-no" title="branch not covered" >        add({ id: "dining-4", free: true, walls: [], clear: 0.5 });</span>
+      void table;
+      if (area &gt;= 90) add({ id: "bar-unit", walls: ["top", "left", "right", "bottom"], aligns: ["center", "start", "end"] });
+      break;
+    }
+    case "kitchen": {
+      add({ id: "kitchen-counter", walls: ["top", "left", "bottom"], aligns: ["start", "end", "center"], stretch: 9 });
+      add({ id: "fridge", walls: ["top", "right", "left"], aligns: ["end", "start"] });
+      if (area &gt;= 100 &amp;&amp; /open/i.test(name)) add({ id: "kitchen-island-modern", free: true, walls: [], clear: 2.4 });
+      if (area &gt;= 80) add({ id: "kitchen-counter", name: "Kitchen Counter", walls: ["left", "right"], aligns: ["end", "start"], stretch: 7 });
+      break;
+    }
+    case "utility": {
+      add({ id: "washing", walls: ["top", "left", "right", "bottom"], aligns: ["start", "end"] });
+      add({ id: "utility-sink", walls: ["top", "left", "right", "bottom"], aligns: ["end", "start"] });
+      break;
+    }
+    case "bath": {
+      const toilet = room.type === "toilet" || area &lt; 28;
+      add({ id: "wc", walls: ["top", "left", "right", "bottom"], aligns: ["start", "end", "center"] });
+      add({ id: "basin", walls: ["top", "left", "right", "bottom"], aligns: ["end", "start", "center"] });
+      if (!toilet &amp;&amp; area &gt;= 30) add({ id: "shower", walls: ["bottom", "left", "right", "top"], aligns: ["end", "start"] });
+      break;
+    }
+    case "study": {
+      const desk = add({ id: "wfh-desk", walls: ["top", "left", "right", "bottom"], aligns: ["center", "start", "end"] });
+      <span class="missing-if-branch" title="else path not taken" >E</span>if (desk) {
+        const r = desk.rect;
+        const spot: Box = desk.wall === "top" ? { x: r.x + r.w / 2 - 1, y: r.y + r.h, w: 2, h: 2 } : <span class="branch-1 cbranch-no" title="branch not covered" >desk.wall === "bottom" ? { x: r.x + r.w / 2 - 1, y: r.y - 2, w: 2, h: 2 } : desk.wall === "left" ? { x: r.x + r.w, y: r.y + r.h / 2 - 1, w: 2, h: 2 } : { x: r.x - 2, y: r.y + r.h / 2 - 1, w: 2, h: 2 };</span>
+        if (inside(spot, room, 0.05) &amp;&amp; !ctx.clearZones.some((z) =&gt; hit(spot, z))) {
+          const item = getCatalogItem("office-chair");
+          placed.push({ piece: { id: newId(), catalogId: "office-chair", name: "Chair", x: spot.x * PX_PER_FT, y: spot.y * PX_PER_FT, width: 2 * PX_PER_FT, height: 2 * PX_PER_FT, rotation: 0, fill: item?.fill }, rect: spot });
+        }
+      }
+      add({ id: "bookshelf-wall", walls: ["left", "right", "bottom", "top"], aligns: ["center", "start", "end"], stretch: 7 });
+      break;
+    }
+    case "dress": {
+      add({ id: "wardrobe-7", walls: ["top", "left", "right", "bottom"], aligns: ["start", "end", "center"], stretch: 8 });
+      add({ id: "wardrobe-7", name: "Wardrobe", walls: ["left", "right", "bottom"], aligns: ["start", "end", "center"], stretch: 8 });
+      break;
+    }
+    case "foyer": {
+      add({ id: "shoe-bench", walls: ["left", "right", "bottom", "top"], aligns: ["start", "end", "center"] });
+      add({ id: "foyer-console", walls: ["bottom", "right", "left", "top"], aligns: ["center", "end", "start"] });
+      break;
+    }
+    case "pooja": {
+      add({ id: "pooja-wall-unit", walls: ["top", "right", "left", "bottom"], aligns: ["center", "start", "end"], stretch: 4 });
+      break;
+    }
+    case "parking": {
+      if (room.h &lt; 14) {
+        // a shallow porch is for two-wheelers: scooters standing end-on
+        const item = getCatalogItem("scooter");
+        const n = Math.max(1, Math.min(3, Math.floor((room.w - 1) / 3.5)));
+        for (let i = 0; i &lt; n; i++) {
+          const rect: Box = { x: room.x + (room.w / n) * i + (room.w / n - 2) / 2, y: room.y + (room.h - 5.5) / 2, w: 2, h: 5.5 };
+          placed.push({
+            piece: { id: newId(), catalogId: "scooter", name: "Scooter", x: (rect.x + 1 - 2.75) * PX_PER_FT, y: (rect.y + 2.75 - 1) * PX_PER_FT, width: 5.5 * PX_PER_FT, height: 2 * PX_PER_FT, rotation: 90, fill: item?.fill },
+            rect,
+          });
+        }
+        break;
+      }
+      const bays = room.w &gt;= 16 ? 2 : 1;
+      const bw = room.w / bays;
+      for (let i = 0; i &lt; bays; i++) {
+        const item = getCatalogItem("car");
+        const w = 5.5;
+        const h = 11.5;
+        const rect: Box = { x: room.x + bw * i + (bw - w) / 2, y: room.y + Math.min(2, Math.max(0.5, room.h - h - 0.5)), w, h };
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (!inside(rect, room)) <span class="cstat-no" title="statement not covered" >continue;</span>
+        placed.push({ piece: { id: newId(), catalogId: "car", name: bays === 2 ? `Car ${i + 1}` : "Car", x: rect.x * PX_PER_FT, y: rect.y * PX_PER_FT, width: w * PX_PER_FT, height: h * PX_PER_FT, rotation: 0, fill: item?.fill }, rect });
+      }
+      add({ id: "ev-charger", walls: ["left", "right", "bottom"], aligns: ["center"], clear: 0 });
+      break;
+    }
+    case "stair": {
+      const id = room.w &lt; 5.5 ? "stair-straight" : "stair-dogleg";
+      placed.push({
+        piece: { id: newId(), catalogId: id, name: "Staircase", x: room.x * PX_PER_FT, y: room.y * PX_PER_FT, width: room.w * PX_PER_FT, height: room.h * PX_PER_FT, rotation: 0, fill: "#f5f5f4" },
+        rect: room,
+      });
+      break;
+    }
+    case "balcony": {
+      if (Math.min(room.w, room.h) &gt;= 4.5 &amp;&amp; area &gt;= 40) add({ id: "balcony-bistro", walls: ["top", "bottom", "left", "right"], aligns: ["end", "start", "center"] });
+      else add({ id: "balcony-planters", walls: ["bottom", "top"], aligns: ["center", "start"], stretch: 6 });
+      break;
+    }
+    case "terrace": {
+      if (/garden/i.test(name)) {
+        add({ id: "large-planter", walls: ["top", "left"], aligns: ["start"] });
+        add({ id: "large-planter", walls: ["bottom", "right"], aligns: ["end"] });
+        <span class="missing-if-branch" title="else path not taken" >E</span>if (area &gt;= 150) add({ id: "outdoor-sofa", walls: ["bottom", "top"], aligns: ["center"] });
+      } else if (ctx.top) {
+        add({ id: "water-tank", walls: ["top", "left", "right", "bottom"], aligns: ["end", "start"] });
+        add({ id: "solar-water-heater", walls: ["top", "right", "left", "bottom"], aligns: ["start", "end"] });
+        <span class="missing-if-branch" title="else path not taken" >E</span>if (area &gt;= 160) add({ id: "solar-panel-array", walls: ["bottom", "right", "left"], aligns: ["start", "end"] });
+        add({ id: "balcony-planters", walls: ["bottom", "left"], aligns: ["center"], stretch: 6 });
+      } else {
+        add({ id: "outdoor-sofa", walls: ["bottom", "top"], aligns: ["center", "start"] });
+        add({ id: "balcony-planters", walls: ["top", "bottom"], aligns: ["start", "end"], stretch: 6 });
+      }
+      break;
+    }
+    case "store": {
+      add({ id: "storage-shelves", walls: ["top", "left", "right", "bottom"], aligns: ["start", "center", "end"], stretch: 7 });
+      if (area &gt;= 90) add({ id: "storage-shelves", walls: ["left", "right", "bottom"], aligns: ["start", "end"], stretch: 7 });
+      break;
+    }
+    case "other": {
+      if (/theatre|theater/i.test(name)) {
+        const seats = add({ id: "recliner-set", walls: ["bottom", "top"], aligns: ["center"] });
+        add({ id: "tv-wall-unit", walls: [seats?.wall ? OPPOSITE[seats.wall] : <span class="branch-1 cbranch-no" title="branch not covered" >"top",</span> "top"], aligns: ["center"] });
+      } else if (/gym|yoga/i.test(name)) {
+        add({ id: "treadmill", walls: ["left", "right", "top"], aligns: ["start", "end"] });
+        add({ id: "yoga-mat", walls: ["bottom", "top"], aligns: ["center", "start"] });
+      } else <span class="missing-if-branch" title="else path not taken" >E</span>if (/terrace room|multipurpose/i.test(name)) {
+        add({ id: "sofa-3", walls: ["bottom", "top"], aligns: ["center"] });
+        add({ id: "tv-unit", walls: ["top", "bottom"], aligns: ["center"] });
+      }
+      break;
+    }
+    default:
+      break;
+  }
+  return placed.map((p) =&gt; p.piece);
+}
+&nbsp;
+// ---------------------------------------------------------------- assembling a floor
+&nbsp;
+export interface Starter {
+  openings: Opening[];
+  furniture: FurniturePiece[];
+  doors: FtDoor[];
+}
+&nbsp;
+const DOOR_CATALOG: Record&lt;FtDoor["kind"], { catalogId: string; style: string; label: string; type: "door" }&gt; = {
+  door: { catalogId: "door-single", style: "single", label: "Door", type: "door" },
+  doorway: { catalogId: "door-doorway", style: "doorway", label: "Opening", type: "door" },
+  toilet: { catalogId: "door-toilet", style: "single", label: "Bath Door", type: "door" },
+  main: { catalogId: "door-double", style: "double", label: "Main Door", type: "door" },
+  sliding: { catalogId: "door-sliding", style: "sliding", label: "Sliding Door", type: "door" },
+};
+&nbsp;
+export function furnishFloor(rooms: FtRoom[], opts: { top: boolean }): Starter {
+  const doors = planDoors(rooms);
+  const openings: Opening[] = doors.map((d) =&gt; {
+    const c = DOOR_CATALOG[d.kind];
+    return {
+      id: newId(),
+      catalogId: c.catalogId,
+      type: c.type,
+      style: c.style,
+      label: c.label,
+      x: (d.cx - d.width / 2) * PX_PER_FT,
+      y: d.cy * PX_PER_FT,
+      width: d.width * PX_PER_FT,
+      rotation: d.rotation,
+      flipY: d.flipY || undefined,
+    };
+  });
+  for (const room of rooms) {
+    for (const w of windowsFor(room, rooms, doors)) {
+      const item = getCatalogItem(w.catalogId);
+      openings.push({
+        id: newId(),
+        catalogId: w.catalogId,
+        type: "window",
+        style: item?.openingStyle ?? <span class="branch-1 cbranch-no" title="branch not covered" >"standard",</span>
+        label: item?.name ?? <span class="branch-1 cbranch-no" title="branch not covered" >"Window",</span>
+        x: (w.cx - w.width / 2) * PX_PER_FT,
+        y: w.cy * PX_PER_FT,
+        width: w.width * PX_PER_FT,
+        rotation: w.rotation,
+      });
+    }
+  }
+  const furniture: FurniturePiece[] = [];
+  for (const room of rooms) {
+    const clearZones = doors.filter((d) =&gt; d.room === room.id).map((d) =&gt; d.clear);
+    // a door in a neighbouring room's wall also swings into this room when it is the "other" side only for doorways; ignore
+    furniture.push(...furnish(room, { top: opts.top, clearZones }));
+  }
+  return { openings, furniture, doors };
+}
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
+                at 2026-12-11T23:52:28.885Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    

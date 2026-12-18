@@ -50,17 +50,17 @@ export function Modal({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/40 sm:items-center sm:p-4" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`flex max-h-[85vh] w-full flex-col rounded-lg bg-white shadow-xl ${wide ? "max-w-3xl" : "max-w-md"}`}
+        className={`flex max-h-[88dvh] w-full flex-col rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-xl sm:max-h-[85vh] sm:rounded-lg sm:pb-0 ${wide ? "sm:max-w-3xl" : "sm:max-w-md"}`}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-slate-200 py-1 pl-4 pr-2 sm:py-3 sm:pr-4">
           <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-          <button type="button" aria-label="Close" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded text-slate-600 hover:bg-slate-100">
+          <button type="button" aria-label="Close" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded text-slate-600 hover:bg-slate-100 sm:h-8 sm:w-8">
             <X className="h-4 w-4" aria-hidden />
           </button>
         </div>

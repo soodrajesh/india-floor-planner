@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/*
+ * The full desktop layout needs a wide AND tall window. A phone held sideways is wide but only ~390 px tall, so it keeps
+ * the phone layout (bottom toolbar, sheets) instead of squeezing a ribbon and a properties bar above a sliver of canvas.
+ */
+@custom-variant desk (@media (min-width: 768px) and (min-height: 501px));
+
+/* A phone held sideways: tighten the rows that stack above and below the plan. */
+@custom-variant short (@media (max-height: 500px));
+
 :root {
   color-scheme: light;
   --background: #ffffff;
@@ -17,4 +26,29 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Phone and tablet behaviour */
+html,
+body {
+  overscroll-behavior: none; /* no pull-to-refresh or rubber-band while drawing */
+}
+
+button,
+select,
+[role="button"] {
+  touch-action: manipulation; /* no 300 ms tap delay or double-tap zoom on controls */
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  /* iOS zooms the page when a focused field is under 16 px */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }

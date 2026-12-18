@@ -8,6 +8,7 @@ import { usePlannerStore } from "@/lib/store/plannerStore";
 import { lengthBetween, snapPx } from "@/lib/units";
 import type { Tool, UnitSystem, Wall } from "@/lib/types";
 import { nodeKey, type ItemCallbacks } from "./interaction";
+import { useHandleSizes } from "./handleSize";
 
 const NON_DRAG = new Set(["wall-end", "dim-chip"]);
 
@@ -35,6 +36,7 @@ export const WallItem = memo(function WallItem({
   dims: boolean;
   cb: ItemCallbacks;
 }) {
+  const { radius } = useHandleSizes();
   const label = lengthBetween(wall.x1, wall.y1, wall.x2, wall.y2, unit);
   const midX = (wall.x1 + wall.x2) / 2;
   const midY = (wall.y1 + wall.y2) / 2;
@@ -119,7 +121,7 @@ export const WallItem = memo(function WallItem({
             name="wall-end"
             x={end === "start" ? wall.x1 : wall.x2}
             y={end === "start" ? wall.y1 : wall.y2}
-            radius={7}
+            radius={radius * 0.9}
             fill="#ffffff"
             stroke="#ea580c"
             strokeWidth={2}

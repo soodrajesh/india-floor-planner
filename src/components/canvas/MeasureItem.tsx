@@ -6,6 +6,7 @@ import { usePlannerStore } from "@/lib/store/plannerStore";
 import { lengthBetween } from "@/lib/units";
 import type { MeasureLine, Tool, UnitSystem } from "@/lib/types";
 import { nodeKey, type ItemCallbacks } from "./interaction";
+import { useHandleSizes } from "./handleSize";
 
 export const MeasureItem = memo(function MeasureItem({
   line,
@@ -22,6 +23,7 @@ export const MeasureItem = memo(function MeasureItem({
   tool: Tool;
   cb: ItemCallbacks;
 }) {
+  const { radius } = useHandleSizes();
   const color = selected ? "#ea580c" : "#7c3aed";
   const label = lengthBetween(line.x1, line.y1, line.x2, line.y2, unit);
   const chipW = Math.max(40, label.length * 7.4 + 10);
@@ -49,7 +51,7 @@ export const MeasureItem = memo(function MeasureItem({
           key={end}
           x={end === "start" ? line.x1 : line.x2}
           y={end === "start" ? line.y1 : line.y2}
-          radius={editable ? 7 : 4}
+          radius={editable ? radius * 0.9 : 4}
           fill={editable ? "#ffffff" : color}
           stroke={color}
           strokeWidth={2}

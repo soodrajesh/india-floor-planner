@@ -22,7 +22,7 @@ export function Rulers({
     for (let ft = first; ft <= last; ft += 2) ticks.push(ft);
   }
   return (
-    <div className="pointer-events-none absolute inset-0 z-10" aria-hidden>
+    <div className="pointer-events-none absolute inset-0 z-10 hidden desk:block" aria-hidden>
       <div className="absolute left-0 right-0 top-0 h-5 bg-white/90 text-[10px] text-slate-600">
         {ticks.map((ft) => {
           const x = origin.x + ft * foot;

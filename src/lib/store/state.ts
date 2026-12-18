@@ -84,6 +84,8 @@ export interface PlannerState {
   setActiveFloor: (id: string) => void;
   renameFloor: (id: string, name: string) => void;
   applyTemplate: (templateId: string) => void;
+  /** Add the typical electrical points every room is missing. Returns how many were added. */
+  addWiringPoints: () => number;
   load3Bhk: () => void;
   straightenAll: () => void;
 

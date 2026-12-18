@@ -1,5 +1,6 @@
 "use client";
 
+import { createContext, useContext } from "react";
 import {
   AlignCenter,
   AlignCenterHorizontal,
@@ -32,12 +33,13 @@ import { usePlannerStore } from "@/lib/store/plannerStore";
 const FILLS = ["#ffffff", "#fef3c7", "#fdba74", "#bbf7d0", "#bfdbfe", "#fbcfe8", "#e7e5e4", "#fecaca"];
 
 function RibbonButton({ icon: Icon, label, onClick, disabled }: { icon: LucideIcon; label: string; onClick: () => void; disabled?: boolean }) {
+  const grid = useContext(GridContext);
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex w-12 shrink-0 flex-col items-center rounded px-1 py-1 text-[10px] hover:bg-white disabled:opacity-40 disabled:hover:bg-transparent"
+      className={`flex shrink-0 flex-col items-center rounded text-[10px] disabled:opacity-40 ${grid ? "min-h-16 justify-center border border-slate-200 bg-white text-xs active:bg-amber-50" : "w-12 px-1 py-1 hover:bg-white disabled:hover:bg-transparent"}`}
     >
       <Icon className="h-4 w-4" aria-hidden />
       {label}
@@ -45,9 +47,15 @@ function RibbonButton({ icon: Icon, label, onClick, disabled }: { icon: LucideIc
   );
 }
 
-const Divider = () => <span className="mx-1 h-8 w-px bg-slate-300" aria-hidden />;
+/** True when the ribbon is shown as a big-button grid in the phone sheet. */
+const GridContext = createContext(false);
 
-export function Ribbon({ onExport }: { onExport: () => void }) {
+const Divider = () => {
+  const grid = useContext(GridContext);
+  return grid ? <span className="col-span-full h-0" aria-hidden /> : <span className="mx-1 h-8 w-px bg-slate-300" aria-hidden />;
+};
+
+export function Ribbon({ onExport, grid = false }: { onExport: () => void; grid?: boolean }) {
   const canUndo = usePlannerStore((s) => s.historyPast.length > 0);
   const canRedo = usePlannerStore((s) => s.historyFuture.length > 0);
   const hasSelection = usePlannerStore((s) => s.selection.length > 0);
@@ -56,7 +64,8 @@ export function Ribbon({ onExport }: { onExport: () => void }) {
   const store = usePlannerStore.getState;
 
   return (
-    <div role="toolbar" aria-label="Edit" className="flex h-12 items-center gap-0.5 overflow-x-auto border-b border-slate-300 bg-[#f7f7f8] px-2">
+    <GridContext.Provider value={grid}>
+    <div role="toolbar" aria-label="Edit" className={grid ? "grid grid-cols-4 gap-2" : "hidden h-12 items-center gap-0.5 overflow-x-auto border-b border-slate-300 bg-[#f7f7f8] px-2 desk:flex"}>
       <RibbonButton icon={Download} label="Export" onClick={onExport} />
       <RibbonButton icon={Copy} label="Copy" onClick={() => store().copySelection()} disabled={!hasSelection} />
       <RibbonButton icon={ClipboardPaste} label="Paste" onClick={() => pasteAtPointer()} />
@@ -88,12 +97,13 @@ export function Ribbon({ onExport }: { onExport: () => void }) {
           type="button"
           aria-label={`Fill ${color}`}
           disabled={!hasSelection}
-          className="h-5 w-5 rounded border border-slate-300 disabled:opacity-40"
+          className={`${grid ? "h-11 w-full" : "h-5 w-5"} rounded border border-slate-300 disabled:opacity-40`}
           style={{ background: color }}
           onClick={() => store().setSelectionFill(color)}
         />
       ))}
-      <span className="ml-auto whitespace-nowrap pl-2 text-xs text-slate-600">1′ = {PX_PER_FT}px</span>
+      {!grid && <span className="ml-auto whitespace-nowrap pl-2 text-xs text-slate-600">1′ = {PX_PER_FT}px</span>}
     </div>
+    </GridContext.Provider>
   );
 }

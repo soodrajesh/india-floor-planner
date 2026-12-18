@@ -4,6 +4,7 @@ import { PX_PER_FT } from "@/lib/constants";
 import { floorToDxf } from "@/lib/export/dxf";
 import { buildPlanPdf } from "@/lib/export/pdf";
 import { scheduleCsv } from "@/lib/export/schedule";
+import { wiringCsv } from "@/lib/electrical/wiring";
 import { encodeShareFragment, MAX_SHARE_LENGTH } from "@/lib/export/shareLink";
 import { exportProjectJson, importProjectJson, MAX_IMPORT_BYTES, ProjectFormatError } from "@/lib/storage/persistence";
 import type { Project } from "@/lib/types";
@@ -62,6 +63,10 @@ export function exportDxf(project: Project): void {
 
 export function exportScheduleCsv(project: Project): void {
   download(new Blob([scheduleCsv(project)], { type: "text/csv" }), `${slug(project.name)}-schedule.csv`);
+}
+
+export function exportWiringCsv(project: Project): void {
+  download(new Blob([wiringCsv(project.floors)], { type: "text/csv" }), `${slug(project.name)}-wiring.csv`);
 }
 
 /** Copy a link that contains the whole plan. Returns the link, or null when the plan is too big for a URL. */

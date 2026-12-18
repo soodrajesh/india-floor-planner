@@ -480,7 +480,7 @@ export function FloorCanvas() {
         ref={hostRef}
         role="application"
         aria-label="Floor plan canvas. Tab to the item list to select items with the keyboard."
-        className="h-full min-h-[480px] w-full touch-none"
+        className="h-full desk:min-h-[480px] w-full touch-none"
         onContextMenu={(e) => e.preventDefault()}
       >
         <Stage
@@ -558,20 +558,20 @@ export function FloorCanvas() {
       {dimEdit && <DimensionEditor key={`${dimEdit.x}-${dimEdit.y}`} edit={dimEdit} onClose={() => setDimEdit(null)} />}
 
       <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1 rounded-md border border-slate-300 bg-white p-1 shadow">
-        <button type="button" className="h-7 w-7 rounded text-sm font-semibold hover:bg-slate-100" onClick={() => zoomBy(1 / 1.25)} aria-label="Zoom out">
+        <button type="button" className="h-7 w-7 rounded text-sm font-semibold hover:bg-slate-100 pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:text-lg" onClick={() => zoomBy(1 / 1.25)} aria-label="Zoom out">
           −
         </button>
-        <button type="button" className="h-7 rounded px-2 text-xs hover:bg-slate-100" onClick={() => usePlannerStore.getState().requestFitToPlan()}>
+        <button type="button" className="h-7 rounded px-2 text-xs hover:bg-slate-100 pointer-coarse:h-11 pointer-coarse:px-3 pointer-coarse:text-sm" onClick={() => usePlannerStore.getState().requestFitToPlan()}>
           Fit
         </button>
-        <button type="button" className="h-7 w-7 rounded text-sm font-semibold hover:bg-slate-100" onClick={() => zoomBy(1.25)} aria-label="Zoom in">
+        <button type="button" className="h-7 w-7 rounded text-sm font-semibold hover:bg-slate-100 pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:text-lg" onClick={() => zoomBy(1.25)} aria-label="Zoom in">
           +
         </button>
       </div>
 
       {menu && <ContextMenu x={menu.x} y={menu.y} onClose={() => setMenu(null)} />}
 
-      <div className="pointer-events-none absolute bottom-3 left-8 z-20 rounded bg-white/90 px-2 py-1 text-[10px] text-slate-600 shadow">
+      <div className="pointer-events-none absolute bottom-3 left-8 z-20 hidden rounded bg-white/90 px-2 py-1 text-[10px] text-slate-600 shadow desk:block">
         Drag on empty space to select. Two fingers, Space+drag or the Pan tool move the page. Pinch or Ctrl/⌘+scroll zooms.
       </div>
     </div>

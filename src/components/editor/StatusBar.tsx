@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { PX_PER_FT } from "@/lib/constants";
 import { zoomToScale } from "@/components/canvas/viewport";
 import { MAX_ZOOM, MIN_ZOOM } from "@/lib/constants";
 import { COMPASS_NAMES, getVastuForRoom, planCentre, roomDirection } from "@/lib/plans/vastu";
 import { usePlannerStore } from "@/lib/store/plannerStore";
 import { areaFtToDisplay, ftToDisplay, lengthBetween, parseLengthToFt, pxToFt } from "@/lib/units";
+
+/** True inside the phone edit sheet, where fields stack in a grid and use bigger inputs. */
+const StackedContext = createContext(false);
 
 function DimField({
   label,
@@ -19,6 +22,7 @@ function DimField({
   disabled?: boolean;
   onCommit: (raw: string) => void;
 }) {
+  const stacked = useContext(StackedContext);
   const [draft, setDraft] = useState(value);
   const focused = useRef(false);
   const skipBlur = useRef(false);
@@ -27,7 +31,7 @@ function DimField({
     if (!focused.current) setDraft(value);
   }, [value]);
   return (
-    <label className="flex items-center gap-1">
+    <label className={stacked ? "flex flex-col gap-1 text-xs font-medium" : "flex items-center gap-1"}>
       {label}
       <input
         disabled={disabled}
@@ -52,14 +56,15 @@ function DimField({
           if (draft !== value) onCommit(draft);
           else setDraft(value);
         }}
-        className="w-16 rounded border border-slate-300 px-1.5 py-0.5 text-[11px] text-slate-900 disabled:bg-slate-100"
+        className={`${stacked ? "h-11 w-full text-base" : "w-16 text-[11px]"} rounded border border-slate-300 px-1.5 py-0.5 text-slate-900 disabled:bg-slate-100`}
       />
     </label>
   );
 }
 
 /** Selection details: name, position, size, angle, Vastu hint and zoom. */
-export function StatusBar() {
+/** Selection details: name, position, size, angle, Vastu hint and zoom. `stacked` lays them out for a phone sheet. */
+export function StatusFields({ stacked = false }: { stacked?: boolean }) {
   const project = usePlannerStore((s) => s.project);
   const selection = usePlannerStore((s) => s.selection);
   const stageScale = usePlannerStore((s) => s.stageScale);
@@ -93,8 +98,9 @@ export function StatusBar() {
   const direction = vastu && room ? roomDirection(room, planCentre(floor.rooms), project.northAngle) : null;
 
   return (
-    <footer className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-300 bg-white px-3 py-1 text-[11px] text-slate-600">
-      <label className="flex items-center gap-1">
+    <StackedContext.Provider value={stacked}>
+    <div className={stacked ? "grid grid-cols-2 gap-3 text-sm text-slate-700" : "flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-300 bg-white px-3 py-1 text-[11px] text-slate-600"}>
+      <label className={stacked ? "col-span-2 flex flex-col gap-1 text-xs font-medium" : "flex items-center gap-1"}>
         Name
         <input
           key={`${picked?.id ?? "none"}-${room?.name ?? piece?.name ?? opening?.label ?? ""}`}
@@ -102,7 +108,7 @@ export function StatusBar() {
           disabled={!(room || piece || opening)}
           onBlur={(e) => e.target.value.trim() !== (room?.name ?? piece?.name ?? opening?.label) && store().setSelectionName(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-          className="w-28 rounded border border-slate-300 px-1.5 py-0.5 text-[11px] text-slate-900 disabled:bg-slate-100"
+          className={`${stacked ? "h-11 w-full text-base" : "w-28 text-[11px]"} rounded border border-slate-300 px-1.5 py-0.5 text-slate-900 disabled:bg-slate-100`}
         />
       </label>
       <DimField label="Left" value={box ? ftToDisplay(pxToFt(box.x), unit) : ""} disabled={!box} onCommit={(raw) => commitSize("x", raw)} />
@@ -147,19 +153,19 @@ export function StatusBar() {
           store().setSelectionRotation(degrees);
         }}
       />
-      {box && <span>Area {areaFtToDisplay(pxToFt(box.width) * pxToFt(box.height), unit)}</span>}
+      {box && <span className={stacked ? "col-span-2" : ""}>Area {areaFtToDisplay(pxToFt(box.width) * pxToFt(box.height), unit)}</span>}
       {error ? (
-        <span role="alert" className="text-red-600">
+        <span role="alert" className={`text-red-600 ${stacked ? "col-span-2" : ""}`}>
           {error}
         </span>
       ) : vastu ? (
-        <span className="text-teal-700">
+        <span className={`text-teal-700 ${stacked ? "col-span-2" : ""}`}>
           Vastu: {room?.name} sits {direction ? `in the ${COMPASS_NAMES[direction]}` : "at the centre"}. Ideal: {vastu.ideal}. {vastu.notes}
         </span>
       ) : (
-        <span className="text-slate-600">Click a blue dimension and type the new size. Joined walls move with it.</span>
+        <span className={`text-slate-600 ${stacked ? "col-span-2" : ""}`}>{stacked ? "Type a new size and press Done. Joined walls move with it." : "Click a blue dimension and type the new size. Joined walls move with it."}</span>
       )}
-      <label className="ml-auto flex items-center gap-2">
+      <label className={stacked ? "hidden" : "ml-auto flex items-center gap-2"}>
         Zoom
         <input
           type="range"
@@ -171,6 +177,16 @@ export function StatusBar() {
         />
         {Math.round(stageScale * 100)}%
       </label>
+    </div>
+    </StackedContext.Provider>
+  );
+}
+
+/** Desktop only. On a phone the same fields open from the selection chip. */
+export function StatusBar() {
+  return (
+    <footer className="hidden desk:block">
+      <StatusFields />
     </footer>
   );
 }
